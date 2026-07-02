@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registration Manager — League Scheduler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16201c;--paper:#eef0eb;--panel:#ffffff;--line:#d6dbd3;--line-strong:#bcc4b8;
+    --muted:#5f6b63;--turf:#1f7a52;--turf-soft:#e4f1ea;--amber:#b9772a;--amber-soft:#f7ecdb;
+    --red:#b03a2c;--red-soft:#f6e2de;--chalk:#f8faf6;--radius:7px;
+    --sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  header{position:sticky;top:0;z-index:30;background:var(--ink);color:var(--chalk);border-bottom:3px solid var(--turf)}
+  .head-inner{max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:12px;min-width:0}
+  .brand h1{font-size:17px;font-weight:600;margin:0;letter-spacing:-.01em}
+  .brand .tag{font-family:var(--mono);font-size:11px;color:#9fb3a8;letter-spacing:.12em;text-transform:uppercase}
+  .head-right{display:flex;gap:10px;align-items:center}
+  .reglink{background:none;border:0;padding:0;margin-left:4px;font:inherit;font-size:12px;color:#2e7d32;cursor:pointer;letter-spacing:.01em;align-self:center;white-space:nowrap}
+  .reglink:hover{text-decoration:underline}
+  select.season{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--chalk);background:#22302a;border:1px solid #33463d;border-radius:6px;padding:7px 28px 7px 11px;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239fb3a8' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+  .btn{font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;border:1px solid #33463d;background:#22302a;color:var(--chalk);border-radius:6px;padding:8px 14px}
+  .btn:hover{border-color:#4a6357}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 24px 80px;display:flex;flex-direction:column;gap:16px}
+  .summary{background:var(--ink);color:var(--chalk);border-radius:var(--radius);display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
+  .stat{padding:12px 16px;border-right:1px solid #243029}
+  .stat:last-child{border-right:none}
+  .stat .k{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#9fb3a8}
+  .stat .v{font-family:var(--mono);font-size:20px;font-weight:600;margin-top:3px}
+  .stat .v.g{color:#79e3ad}.stat .v.a{color:#f2c585}.stat .v.r{color:#f0a99e}
+
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:62px;z-index:20;background:var(--paper);padding:6px 0}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .fchip{font-family:var(--mono);font-size:12px;font-weight:600;padding:7px 12px;border-radius:100px;border:1px solid var(--line-strong);background:#fff;color:var(--muted);cursor:pointer}
+  .fchip[aria-pressed=true]{background:var(--ink);color:var(--chalk);border-color:var(--ink)}
+  .fchip .n{opacity:.7;margin-left:4px}
+  .search{font-family:var(--sans);font-size:13px;padding:8px 11px;border:1px solid var(--line-strong);border-radius:6px;background:#fff;min-width:170px;flex:1;max-width:260px}
+  .search:focus{outline:none;border-color:var(--turf);box-shadow:0 0 0 3px rgba(31,122,82,.16)}
+  .tbtn{font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid var(--line-strong);background:#fff;border-radius:6px;padding:8px 12px;color:var(--ink)}
+  .tbtn:hover{border-color:var(--ink)}
+  .showing{font-size:12px;color:var(--muted);margin-left:auto;font-family:var(--mono)}
+
+  .divcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .dh{display:flex;align-items:center;gap:14px;padding:13px 16px 13px 14px;cursor:pointer;border-left:4px solid var(--line-strong)}
+  .dh:hover{background:var(--chalk)}
+  .dh.go{border-left-color:var(--turf)}.dh.hold{border-left-color:var(--amber)}.dh.over{border-left-color:var(--red)}
+  .chev{font-size:11px;color:var(--muted);transition:transform .14s;flex:none;width:12px}
+  .chev.open{transform:rotate(90deg)}
+  .dn{min-width:150px}
+  .dn .nm{font-weight:600;font-size:14px}
+  .dn .meta{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:1px}
+  .fillwrap{display:flex;align-items:center;gap:9px;flex:1;min-width:120px;max-width:230px}
+  .fillbar{flex:1;height:9px;border-radius:100px;background:#edf0ec;overflow:hidden;display:flex;border:1px solid #e0e4dd}
+  .seg.ap{background:var(--turf)}
+  .seg.pe{background:repeating-linear-gradient(45deg,#e9b765,#e9b765 4px,#f2cd8c 4px,#f2cd8c 8px)}
+  .fillcnt{font-family:var(--mono);font-size:12px;font-weight:600;flex:none;min-width:34px;text-align:right}
+  .hbadges{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+  .hb{font-family:var(--mono);font-size:10.5px;font-weight:600;padding:4px 9px;border-radius:100px;white-space:nowrap}
+  .hb.pend{background:var(--amber-soft);color:#7a4e15;border:1px solid #e6cfa6}
+  .hb.wl{background:#eceef0;color:#46555d;border:1px solid #d3dbdf}
+  .ready{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.03em;padding:4px 10px;border-radius:100px;white-space:nowrap}
+  .ready.go{background:var(--turf-soft);color:#14543a;border:1px solid #bfe0d0}
+  .ready.hold{background:var(--amber-soft);color:#7a4e15;border:1px solid #e6cfa6}
+  .ready.over{background:var(--red-soft);color:#7a241a;border:1px solid #e3b8b0}
+
+  .detail{border-top:1px solid var(--line)}
+  .divnote{padding:8px 18px;font-size:12px;color:var(--muted);background:#fbfcfa;border-bottom:1px solid var(--line)}
+  table.regs{width:100%;border-collapse:collapse}
+  table.regs th{text-align:left;font-size:11px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 16px;border-bottom:1px solid var(--line);font-weight:600}
+  table.regs td{padding:10px 16px;border-bottom:1px solid #eef1ec;vertical-align:top;font-size:13.5px}
+  table.regs tr:last-child td{border-bottom:none}
+  .team{font-weight:600}
+  .cap{font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:2px}
+  .reqs{display:flex;flex-wrap:wrap;gap:5px;max-width:320px}
+  .rq{font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:4px;border:1px solid;white-space:nowrap}
+  .rq.ok{background:var(--turf-soft);color:#14543a;border-color:#bfe0d0}
+  .rq.review{background:var(--amber-soft);color:#7a4e15;border-color:#e6cfa6}
+  .rq.hard{background:#eceef0;color:#3c4a55;border-color:#cdd5db}
+  .rq.none{color:var(--muted);border:none;padding:3px 0}
+  .badge{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.04em;padding:4px 9px;border-radius:100px;text-transform:uppercase;white-space:nowrap}
+  .badge.pending{background:#eceef0;color:#4a5a52}
+  .badge.approved{background:var(--turf-soft);color:#14543a}
+  .badge.waitlisted{background:var(--amber-soft);color:#7a4e15}
+  .badge.declined{background:var(--red-soft);color:#7a241a}
+  .sch{display:block;font-size:10px;font-family:var(--mono);color:var(--turf);margin-top:4px}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .ab{font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--line-strong);background:#fff;color:var(--ink);border-radius:6px;padding:6px 11px;white-space:nowrap}
+  .ab:hover{border-color:var(--ink)}
+  .ab.go{background:var(--turf);color:#fff;border-color:var(--turf)}.ab.go:hover{filter:brightness(.94)}
+  .ab.warn{color:#7a4e15;border-color:#e6cfa6}.ab.danger{color:#7a241a;border-color:#e3b8b0}
+  .wlhead{padding:8px 16px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);background:#fcf7ee;border-bottom:1px solid var(--line);border-top:1px solid var(--line)}
+  tr.wl td{background:#fffdf8}
+  @media (max-width:780px){
+    .head-inner{padding:12px 16px}.wrap{padding:14px}
+    .dh{flex-wrap:wrap}.fillwrap{order:5;max-width:none;flex-basis:100%}.hbadges{order:4}
+    table.regs thead{display:none}
+    table.regs td{display:block;border:none;padding:3px 16px}
+    table.regs tr{display:block;border-bottom:1px solid var(--line);padding:9px 0}
+    .acts{justify-content:flex-start;margin-top:6px}.reqs{max-width:none}
+    .toolbar{top:0;position:static}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}  .btn.primary{background:var(--turf);border-color:var(--turf);color:#fff}
+  .btn.primary:hover{filter:brightness(.94);border-color:var(--turf)}
+  .banner{background:var(--turf-soft);border:1px solid #bfe0d0;border-left:4px solid var(--turf);border-radius:var(--radius);padding:13px 16px;display:flex;gap:12px;align-items:center;color:#14543a;font-size:13.5px}
+  .banner[hidden]{display:none}
+  .banner b{font-weight:600}
+  .banner .blink{font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid #bfe0d0;background:#fff;color:#14543a;border-radius:6px;padding:6px 11px;white-space:nowrap}
+  .banner .bx{background:none;border:none;color:#14543a;cursor:pointer;font-size:18px;line-height:1;padding:0 2px}
+  .modal-overlay{position:fixed;inset:0;background:rgba(22,32,28,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .modal-overlay[hidden]{display:none}
+  .modal{background:var(--panel);border-radius:10px;max-width:540px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.3);overflow:hidden}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .modal-head h2{margin:0;font-size:16px;font-weight:600}
+  .modal-head .x{background:none;border:none;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;padding:0 4px}
+  .modal-body{padding:18px 20px;overflow:auto}
+  .pf-head{font-family:var(--mono);font-size:13px;font-weight:500;background:var(--turf-soft);border:1px solid #bfe0d0;color:#14543a;border-radius:6px;padding:11px 13px;margin-bottom:16px}
+  .pf-head.warn{background:var(--amber-soft);border-color:#e6cfa6;color:#7a4e15}
+  .pf-sec{margin-bottom:15px}
+  .pf-sec h3{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 7px;font-weight:600}
+  .pf-row{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid #eef1ec;font-size:13px}
+  .pf-row:last-child{border-bottom:none}
+  .pf-dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .pf-dot.go{background:var(--turf)}.pf-dot.hold{background:var(--amber)}.pf-dot.over{background:var(--red)}
+  .pf-row .rs{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+  .pf-note{font-size:12.5px;color:var(--muted);background:#fbfcfa;border:1px solid var(--line);border-radius:6px;padding:10px 12px;line-height:1.55}
+  .modal-foot{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line);background:var(--chalk)}
+  .pf-sec h3{display:flex;align-items:center}
+  .pf-row.pick{cursor:pointer;border-radius:5px;margin:0 -6px;padding-left:6px;padding-right:6px}
+  .pf-row.pick:hover{background:var(--chalk)}
+  .pf-ck{width:15px;height:15px;accent-color:var(--turf);cursor:pointer;flex:none;margin:0}
+  .pf-allnone{font-family:var(--sans);font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--line-strong);background:#fff;color:var(--muted);border-radius:5px;padding:3px 9px;margin-left:auto;text-transform:none;letter-spacing:0}
+  .pf-allnone:hover{border-color:var(--ink);color:var(--ink)}  .ab.sub{color:var(--muted)}
+  .lockbadge{display:inline-block;font-family:var(--mono);font-size:10px;color:#6b6256;background:#efece6;border:1px solid #ddd6cb;border-radius:100px;padding:3px 8px;margin-left:6px}
+  .badge.archived{background:#e7e3dd;color:#6b6256}
+  .wlhead.arch{color:#6b6256;background:#f3f1ec}
+  tr.arch td{background:#faf9f6}
+  .emptyrow{color:var(--muted);font-size:12.5px;font-style:italic;text-align:center;padding:14px}
+  .oplist{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+  .oprow{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+  .oprow:hover{background:var(--chalk)}
+  .oprow input{flex:none;accent-color:var(--turf)}
+  .opname{font-weight:600;font-size:13.5px}
+  .oprow .rs{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+  .oprow .rs .full{color:#7a4e15;font-weight:600}
+  .opnote{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 12px}
+  .opwarn{font-size:13px;color:#7a4e15;background:var(--amber-soft);border:1px solid #e6cfa6;border-radius:6px;padding:10px 12px;margin:0}
+  .opwarnbox{margin-top:14px;background:var(--amber-soft);border:1px solid #e6cfa6;border-radius:7px;padding:11px 13px}
+  .opwarn-h{font-family:var(--mono);font-size:12px;font-weight:600;color:#7a4e15;margin-bottom:7px}
+  .opwarn-i{font-size:12.5px;color:#7a4e15;padding:4px 0;border-top:1px solid #ecdcc0}
+  .opwarn-i:first-of-type{border-top:none}
+  .opfield{margin-bottom:13px}
+  .opfield label{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px}
+  .opfield input{width:100%;font-family:var(--sans);font-size:14px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:6px}
+  .opfield input:focus{outline:none;border-color:var(--turf);box-shadow:0 0 0 3px rgba(31,122,82,.16)}
+  .modal-wide{max-width:720px}
+  .opnote code{font-family:var(--mono);font-size:11px;background:var(--chalk);border:1px solid var(--line);border-radius:4px;padding:1px 4px}
+  .imp-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .imp-paste{width:100%;min-height:90px;font-family:var(--mono);font-size:12px;padding:10px;border:1px solid var(--line-strong);border-radius:6px;resize:vertical;margin-bottom:10px}
+  .imp-paste:focus{outline:none;border-color:var(--turf);box-shadow:0 0 0 3px rgba(31,122,82,.16)}
+  .imp-summary{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+  .imp-pill{font-family:var(--mono);font-size:11px;font-weight:600;padding:4px 10px;border-radius:100px}
+  .imp-pill.ok{background:var(--turf-soft);color:#14543a}
+  .imp-pill.warn{background:var(--amber-soft);color:#7a4e15}
+  .imp-pill.skip{background:var(--red-soft);color:#7a241a}
+  .imp-table{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:7px}
+  .imp-row{display:flex;gap:9px;padding:8px 11px;border-bottom:1px solid #eef1ec;font-size:13px;align-items:flex-start}
+  .imp-row:last-child{border-bottom:none}
+  .imp-row.skip{background:#fdf4f2}
+  .imp-row.warn{background:#fdf8ef}
+  .imp-ic{flex:none;width:16px;height:16px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .imp-row.ok .imp-ic{background:rgba(31,122,82,.16);color:#14543a}
+  .imp-row.warn .imp-ic{background:rgba(185,119,42,.18);color:#7a4e15}
+  .imp-row.skip .imp-ic{background:rgba(176,58,44,.18);color:#7a241a}
+  .imp-sub{color:var(--muted);font-family:var(--mono);font-size:11.5px}
+  .imp-notes{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .dayrow{display:flex;gap:6px;flex-wrap:wrap}
+  .daybtn{font-family:var(--mono);font-size:12px;padding:7px 11px;border:1px solid var(--line-strong);border-radius:6px;background:#fff;cursor:pointer;color:var(--muted)}
+  .daybtn[aria-pressed="true"]{background:var(--turf);border-color:var(--turf);color:#fff}
+  .genrow{margin-top:8px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .mini{width:62px;font-family:var(--mono);font-size:12px;padding:6px 8px;border:1px solid var(--line-strong);border-radius:5px}
+  .genrow .btn{padding:6px 12px}
+  .divgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .hb.editbtn{cursor:pointer;background:#fff;border:1px solid var(--line-strong);color:var(--muted);font-family:var(--sans);font-weight:600}
+  .hb.editbtn:hover{border-color:var(--turf);color:var(--turf)}
+  .tbtn.danger{color:#7a241a;border-color:#e6b8b0}
+  .tbtn.danger:hover{background:#fdf4f2}
+  .startsby{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+  .snight{display:flex;align-items:center;gap:9px}
+  .snlabel{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--turf);width:34px;flex:none}
+  .sninput{flex:1;font-family:var(--sans);font-size:13.5px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:6px}
+  .sninput:focus{outline:none;border-color:var(--turf);box-shadow:0 0 0 3px rgba(31,122,82,.16)}
+  .snight .btn{padding:7px 12px;flex:none}
+  .sched-sum{padding:11px 13px;background:#f3f7f2;border:1px solid #dfe8dd;border-radius:9px;margin-bottom:14px;font-size:14px}
+  .sched-sum .hint{margin-top:4px}
+  .opwarn-inline{color:#b4541a;font-weight:600}
+  .wk-blk{margin-bottom:16px}
+  .wk-h{font-weight:700;font-size:13px;color:#2e7d32;border-bottom:2px solid #e1ece0;padding-bottom:4px;margin-bottom:6px}
+  .night-h{font-size:12px;color:#6b6b6b;font-weight:600;margin:8px 0 3px}
+  table.sched-tbl{width:100%;border-collapse:collapse;font-size:13px}
+  table.sched-tbl td{padding:4px 8px;border-bottom:1px solid #f0f2ee;vertical-align:top}
+  table.sched-tbl td.ti{white-space:nowrap;color:#333;font-variant-numeric:tabular-nums;width:72px}
+  table.sched-tbl td.su{white-space:nowrap;color:#2e7d32;width:80px}
+  table.sched-tbl td.dv{white-space:nowrap;color:#9aa39a;text-align:right;font-size:11px}
+  table.sched-tbl .vs{color:#b3bcae;font-size:11px;margin:0 3px}
+  .stepper{display:flex;gap:2px;background:#fff;border-bottom:1px solid #e1e6dd;padding:0 16px;position:sticky;top:0;z-index:5;overflow-x:auto}
+  .stepper button{appearance:none;background:none;border:none;border-bottom:3px solid transparent;padding:13px 18px;font:inherit;font-size:14px;font-weight:600;color:#7c857a;cursor:pointer;white-space:nowrap}
+  .stepper button:hover{color:#2e7d32}
+  .stepper button[aria-current="step"]{color:#1b5e20;border-bottom-color:#2e7d32}
+  .view{display:block}
+  .view[hidden]{display:none}
+  .vhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:18px 0 14px}
+  .vhead h2{margin:0;font-size:20px;color:#1b3a1f}
+  .vhead .vsub{margin:0;color:#6b6b6b;font-size:13px;flex:1;min-width:240px}
+  .fac-surfaces{display:flex;flex-direction:column;gap:12px;margin:6px 0 12px}
+  .fac-type{border:1px solid #e1e8df;border-radius:10px;padding:11px 13px;background:#fafcf9}
+  .fac-type-h{font-weight:700;font-size:13px;color:#2e7d32;text-transform:capitalize;margin-bottom:7px}
+  .fac-type-h .muted{color:#9aa39a;font-weight:500;text-transform:none}
+  .surf-chip{display:inline-block;background:#eef4ec;border:1px solid #dbe6d8;border-radius:7px;padding:4px 10px;margin:0 6px 6px 0;font-size:13px;color:#2b4a2f}
+  .div-def{border:1px solid #e3e8e0;border-radius:10px;padding:12px 14px;margin-bottom:9px;background:#fff;transition:border-color .12s;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}
+  .div-def:hover{border-color:#9ec79a}
+  .div-def .dd-name{font-weight:700;font-size:15px;color:#1b3a1f;cursor:pointer}
+  .div-def .dd-meta{color:#6b6b6b;font-size:12.5px;margin-top:3px;cursor:pointer}
+  .div-def .dd-clone{grid-row:1 / span 2;align-self:center;background:#fff;border:1px solid #cfd8cb;color:#2e7d32;border-radius:8px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+  .div-def .dd-clone:hover{border-color:#2e7d32;background:#f1f7ef}
+  .fac-card{border:1px solid #e1e8df;border-radius:11px;padding:15px 16px;background:#fafcf9;margin-bottom:14px;max-width:760px}
+  .fac-card-h{font-weight:700;font-size:14px;color:#1b3a1f;margin-bottom:11px}
+  .fac-card-h .muted{color:#9aa39a;font-weight:500}
+  .fac-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .fac-f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#6b6b6b;font-weight:600}
+  .fac-f input{font:inherit;font-weight:400;font-size:14px;padding:8px 10px;border:1px solid #cfd8cb;border-radius:8px;color:#1b3a1f}
+  .surf-list{display:flex;flex-direction:column;gap:8px;margin-bottom:11px}
+  .surf-row{display:flex;gap:8px;align-items:center}
+  .surf-in{flex:1;font:inherit;font-size:14px;padding:8px 10px;border:1px solid #cfd8cb;border-radius:8px;color:#1b3a1f;min-width:0}
+  .surf-type-in{max-width:200px}
+  .tbtn.sm{padding:6px 11px;font-size:12px}
+  .lbl-note{font-weight:400;color:#9aa39a;font-size:12px;margin-left:6px}
+  .forbid-add{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+  .forbid-add select{font:inherit;font-size:13px;padding:7px 9px;border:1px solid #cfd8cb;border-radius:8px;color:#1b3a1f;max-width:200px}
+  .forbid-add .vs{color:#b3bcae;font-size:12px}
+  .forbid-pair{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 11px;border:1px solid #e7d6d6;background:#fcf6f5;border-radius:8px;margin-bottom:6px;font-size:13px;color:#5a3a3a}
+  .forbid-pair .vs{color:#c39a9a;font-size:11px;margin:0 3px}
+  .x-pair{appearance:none;border:none;background:none;color:#b06a6a;font-size:17px;line-height:1;cursor:pointer;padding:0 2px}
+  .x-pair:hover{color:#8a3a3a}
+  .night-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+  .night-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .night-day{font-weight:700;color:#1b3a1f;width:38px}
+  .night-f{display:flex;align-items:center;gap:5px;font-size:12px;color:#6b6b6b}
+  .night-in{font:inherit;font-size:13px;padding:6px 9px;border:1px solid #cfd8cb;border-radius:7px;color:#1b3a1f;width:90px}
+  .night-add{display:flex;align-items:center;gap:8px}
+  .night-add select{font:inherit;font-size:13px;padding:7px 9px;border:1px solid #cfd8cb;border-radius:8px}
+  .snight{display:flex;align-items:baseline;gap:10px;padding:5px 0;flex-wrap:wrap}
+  .snlabel{font-weight:700;color:#2e7d32;width:38px}
+  .snwin{color:#9aa39a;font-size:12px;width:96px}
+  .sntimes{color:#4a564a;font-size:12.5px;flex:1;min-width:200px}
+  .snwarn{color:#b4541a;font-size:12.5px}
+  .exports{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+  .an-sec{margin-bottom:22px}
+  .an-h{font-weight:700;font-size:15px;color:#1b3a1f;border-bottom:2px solid #e1ece0;padding-bottom:5px;margin-bottom:10px}
+  .an-h .muted{font-weight:400;font-size:12px;color:#9aa39a}
+  table.an-tbl{width:100%;border-collapse:collapse;font-size:13px}
+  table.an-tbl th{text-align:left;color:#6b6b6b;font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:5px 9px;border-bottom:1px solid #e1e6dd}
+  table.an-tbl td{padding:6px 9px;border-bottom:1px solid #f0f2ee}
+  table.an-tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.an-tbl td.dv2{color:#7c857a;font-size:12px}
+  .pct{display:inline-block;min-width:42px;text-align:center;padding:2px 7px;border-radius:6px;font-weight:600;font-size:12px}
+  .pct.good{background:#e3f0dd;color:#2c6b2c}
+  .pct.mid{background:#fbf0d2;color:#8a6d1a}
+  .pct.low{background:#f6dcd6;color:#9a3b28}
+  .gate-banner{background:#fbe9e3;border:1px solid #e8b9a8;color:#8a3b1a;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:13.5px}
+  .exnote{align-self:center;color:#9a3b28;font-size:12.5px}
+  .uprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 11px;border:1px solid #ead9b6;background:#fdf8ec;border-radius:9px;margin-bottom:8px}
+  .uprow.aside{border-color:#dce4d8;background:#f3f6f1}
+  .upmatch{font-size:13px;color:#1b3a1f}
+  .upact{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .upslot{font:inherit;font-size:12.5px;padding:6px 9px;border:1px solid #cfd8cb;border-radius:7px;max-width:230px}
+  .upslot.needsel{border-color:#c66;box-shadow:0 0 0 2px #f3d7cf}
+  .aside-tag{font-size:12px;color:#5d6b59;background:#e6ece2;border-radius:6px;padding:3px 8px}
+  .btn.sm{padding:5px 10px;font-size:12px}
+  .tlink{font:inherit;color:#1f6f43;background:none;border:none;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+  .tlink:hover{color:#14543a}
+  .tp-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 18px;font-size:13.5px;color:#26352a}
+  .tp-meta .tp-k{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#9aa39a;margin-bottom:1px}
+  .tp-reqs{display:flex;flex-direction:column;gap:6px}
+  .tp-req{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .tp-act{font-size:11.5px;border-radius:6px;padding:2px 8px}
+  .tp-act.yes{background:#e3f0dd;color:#2c6b2c}
+  .tp-act.no{background:#eef0ec;color:#7c857a}
+  .fac-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px}
+  .tbtn.sm{padding:5px 10px;font-size:12px}
+  .fac-foot-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .fac-f-wide{display:block}
+  .fac-f-wide input{width:100%}
+  .wk-dates{font-weight:400;color:var(--muted,#6b7c6e);font-size:13px;margin-left:8px}
+  .past-end{color:#9a3b28;background:#f6dcd6;border-radius:5px;padding:1px 7px;font-size:11px;margin-left:6px}
+  .blk-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+  .blk-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #e3e8e0;border-radius:8px;background:#fff}
+  .blk-when{font-family:var(--mono);font-size:13px;color:#1b3a1f;font-weight:500}
+  .blk-label{color:#6b7c6e;font-size:12.5px}
+  .blk-row .tbtn{margin-left:auto}
+  .blk-add{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+  .blk-f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#6b7c6e}
+  .blk-f input{font:inherit;padding:8px 10px;border:1px solid #cfd8cb;border-radius:8px}
+  .blk-lbl-in{font:inherit;padding:8px 10px;border:1px solid #cfd8cb;border-radius:8px;flex:1;min-width:140px}
+  .gen-sec{border:1px solid #e3e8e0;border-radius:10px;padding:12px 14px;margin:12px 0}
+  .gen-h{font-weight:600;font-size:13px;color:#1b5e20;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-inner">
+    <div class="brand"><h1>Registration Manager</h1><span class="tag">Approve &amp; gate for scheduling</span><button class="reglink" id="regLinkBtn" type="button" title="Open your public team-registration page">Registration page&#8202;&#8599;</button></div>
+    <div class="head-right">
+      <select class="season" id="season"><option>Winter 2027</option></select>
+      <button class="btn" id="saveBtn" type="button">Save</button>
+      <button class="btn" id="openBtn" type="button">Open</button>
+      <input type="file" id="openFile" accept=".json,application/json" hidden>
+      <button class="btn" id="newDivBtn" type="button">New division</button>
+      <button class="btn" id="genBatchBtn" type="button" title="Generate a random test batch to stress the scheduler">Generate batch</button>
+      <button class="btn" id="importBtn" type="button">Import teams</button>
+      <button class="btn" id="newSeasonBtn" type="button">New season</button>
+      <button class="btn" id="exportBtn" type="button">Export approved teams</button>
+      <button class="btn primary" id="scheduleBtn" type="button">Schedule season</button>
+    </div>
+  </div>
+</header>
+
+<nav class="stepper" id="stepper">
+  <button type="button" data-step="facility" aria-current="step">Facility</button>
+  <button type="button" data-step="divisions">Divisions</button>
+  <button type="button" data-step="teams">Teams</button>
+  <button type="button" data-step="schedule">Schedule</button>
+  <button type="button" data-step="analyze">Analyze</button>
+</nav>
+
+<section class="view" id="view-facility">
+  <div class="wrap">
+    <div class="vhead"><h2>Facility</h2><p class="vsub">The physical plant, defined once: surfaces and the season window. Divisions pick a surface type from what you define here, and the scheduler derives its season length from these dates.</p></div>
+    <div id="facBody"></div>
+  </div>
+</section>
+
+<section class="view" id="view-divisions" hidden>
+  <div class="wrap">
+    <div class="vhead"><h2>Divisions</h2><p class="vsub">Define each division: nights played, surface type, slot length, and competitive shape.</p><button class="btn primary" id="divNewBtn2" type="button">New division</button></div>
+    <div id="divList"></div>
+  </div>
+</section>
+
+<section class="view" id="view-teams" hidden>
+<div class="wrap">
+  <div class="banner" id="banner" hidden></div>
+  <div class="summary" id="summary"></div>
+  <div class="toolbar">
+    <div class="chips" id="chips">
+      <button class="fchip" data-f="all" aria-pressed="true">All</button>
+      <button class="fchip" data-f="approvals" aria-pressed="false">Needs approvals</button>
+      <button class="fchip" data-f="short" aria-pressed="false">Short</button>
+      <button class="fchip" data-f="ready" aria-pressed="false">Ready</button>
+      <button class="fchip" data-f="waitlist" aria-pressed="false">Waitlist</button>
+    </div>
+    <input class="search" id="search" type="text" placeholder="Search divisions…">
+    <button class="tbtn" id="expandAll" type="button">Expand all</button>
+    <button class="tbtn" id="collapseAll" type="button">Collapse all</button>
+    <span class="showing" id="showing"></span>
+  </div>
+  <div id="divisions"></div>
+</div>
+</section>
+
+<section class="view" id="view-schedule" hidden>
+  <div class="wrap">
+    <div class="vhead"><h2>Schedule</h2><p class="vsub">Generate and place the season for ready divisions, in your browser.</p></div>
+    <button class="btn primary" id="schedRunBtn" type="button">Choose divisions &amp; schedule</button>
+    <div class="hint" style="margin-top:8px">Runs the engine locally and places every game onto facility surfaces with no idle gaps, no back-to-back rematches, and requests honored where they don&rsquo;t conflict.</div>
+  </div>
+</section>
+
+<section class="view" id="view-analyze" hidden>
+  <div class="wrap">
+    <div class="vhead"><h2>Analyze &amp; Publish</h2><p class="vsub">Per-team request fulfillment, surface usage, and exports.</p></div>
+    <div id="analyzeBody"><div class="hint">Run a schedule to see analysis here.</div></div>
+  </div>
+</section>
+
+<div class="modal-overlay" id="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-head"><h2 id="mTitle">Schedule season</h2><button class="x" id="mClose" aria-label="Close">&times;</button></div>
+    <div class="modal-body" id="preflight"></div>
+    <div class="modal-foot"><button class="tbtn" id="mCancel" type="button">Cancel</button><button class="btn primary" id="mStart" type="button">Start scheduling</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="opOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="opTitle">
+    <div class="modal-head"><h2 id="opTitle">Operation</h2><button class="x" id="opClose" aria-label="Close">&times;</button></div>
+    <div class="modal-body" id="opBody"></div>
+    <div class="modal-foot"><button class="tbtn" id="opCancel" type="button">Cancel</button><button class="btn primary" id="opConfirm" type="button">Confirm</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="impOverlay" hidden>
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="impTitle">
+    <div class="modal-head"><h2 id="impTitle">Import teams (CSV)</h2><button class="x" id="impClose" aria-label="Close">&times;</button></div>
+    <div class="modal-body">
+      <p class="opnote">Columns: <code>team_name, captain_name, email, phone, division, state, prior_team, prior_division, requests</code>. Only <b>team_name, captain_name, email, division</b> are required; column order is flexible and a header row is optional. <b>division</b> must match an existing division by name. <b>state</b> defaults to <b>pending</b>. <b>requests</b> are optional and encoded, e.g. <code>time:7:40-11:25;day:avoid Mon|Tue</code> (separate requests with <code>;</code>, multiple values with <code>|</code>).</p>
+      <div class="imp-controls">
+        <button class="btn" id="impFileBtn" type="button">Choose CSV file…</button>
+        <input type="file" id="impFile" accept=".csv,text/csv" hidden>
+        <button class="btn" id="impTemplate" type="button">Download template</button>
+      </div>
+      <textarea id="impPaste" class="imp-paste" placeholder="…or paste CSV rows here, then Preview"></textarea>
+      <button class="btn" id="impParse" type="button">Preview import</button>
+      <div id="impPreview"></div>
+    </div>
+    <div class="modal-foot"><button class="tbtn" id="impCancel" type="button">Cancel</button><button class="btn primary" id="impCommit" type="button" disabled>Import</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="genOverlay" hidden>
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="genTitle">
+    <div class="modal-head"><h2 id="genTitle">Generate test batch</h2><button class="x" id="genClose" aria-label="Close">&times;</button></div>
+    <div class="modal-body">
+      <p class="hint" style="margin-top:0">Builds a full workspace \u2014 facility, divisions, teams, and realistic requests \u2014 to stress the scheduler. <b>This replaces your current workspace.</b> Save first if you want to keep it.</p>
+      <div class="divgrid">
+        <div class="opfield"><label>Season start</label><input id="gSeasonStart" type="date"></div>
+        <div class="opfield"><label>Season end</label><input id="gSeasonEnd" type="date"></div>
+        <div class="opfield"><label>Number of divisions</label><input id="gNumDiv" type="number" min="1" max="40" value="10"></div>
+        <div class="opfield"><label>Request cap / team</label><input id="gReqCap" type="number" min="0" max="5" value="3"></div>
+      </div>
+      <div class="gen-sec"><div class="gen-h">Youth window</div>
+        <div class="dayrow" id="gYouthDays"></div>
+        <div class="divgrid"><div class="opfield"><label>Earliest</label><input id="gYouthEarly" type="text" value="8:00am"></div><div class="opfield"><label>Latest</label><input id="gYouthLate" type="text" value="2:00pm"></div></div>
+      </div>
+      <div class="gen-sec"><div class="gen-h">Adult window</div>
+        <div class="dayrow" id="gAdultDays"></div>
+        <div class="divgrid"><div class="opfield"><label>Earliest</label><input id="gAdultEarly" type="text" value="6:00pm"></div><div class="opfield"><label>Latest</label><input id="gAdultLate" type="text" value="11:00pm"></div></div>
+      </div>
+      <div class="gen-sec"><div class="gen-h">Divisions</div>
+        <div class="opfield"><label>Sports in the mix <span class="lbl-note">comma-separated</span></label><input id="gSports" type="text" value="soccer, volleyball, basketball"></div>
+        <div class="divgrid">
+          <div class="opfield"><label>Games / season (min)</label><input id="gGamesMin" type="number" min="1" value="6"></div>
+          <div class="opfield"><label>Games / season (max)</label><input id="gGamesMax" type="number" min="1" value="10"></div>
+          <div class="opfield"><label>Teams / division (min)</label><input id="gTeamsMin" type="number" min="2" value="6"></div>
+          <div class="opfield"><label>Teams / division (max)</label><input id="gTeamsMax" type="number" min="2" value="12"></div>
+        </div>
+        <div class="divgrid">
+          <div class="opfield"><label>Age mix</label><select id="gTagMode"><option value="mix">Youth &amp; adult</option><option value="youth">Youth only</option><option value="adult">Adult only</option></select></div>
+          <div class="opfield"><label>Facility capacity</label><select id="gTightness"><option value="comfortable">Comfortable</option><option value="snug">Snug</option><option value="oversubscribed">Oversubscribed</option></select></div>
+        </div>
+      </div>
+      <div id="genErr" class="op-err" hidden></div>
+    </div>
+    <div class="modal-foot"><button class="btn" id="genCancel" type="button">Cancel</button><button class="btn primary" id="genRun" type="button">Generate &amp; load</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="divOverlay" hidden>
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="divTitle">
+    <div class="modal-head"><h2 id="divTitle">New division</h2><button class="x" id="dfClose" aria-label="Close">&times;</button></div>
+    <div class="modal-body">
+      <div class="opfield"><label>Division name</label><input id="dfName" type="text" placeholder="e.g. Varsity Boys U17-19"></div>
+      <div class="opfield" id="dfCopyRow" hidden><label>Copy setup from <span class="lbl-note">pull nights, times, and limits from an existing division</span></label><select id="dfCopyFrom"></select></div>
+      <div class="opfield"><label>Nights played <span class="lbl-note">choose from the facility&rsquo;s operating nights</span></label><div class="dayrow" id="dfDays"></div></div>
+      <div class="divgrid">
+        <div class="opfield"><label>Cap (max teams)</label><input id="dfCap" type="number" min="1" value="8"></div>
+        <div class="opfield"><label>Games / team</label><input id="dfGames" type="number" min="1" value="8"></div>
+        <div class="opfield"><label>Max meetings / pair</label><input id="dfMaxMeet" type="number" min="1" value="2"></div>
+        <div class="opfield"><label>Surface type</label><select id="dfSurfaceType"></select></div>
+        <div class="opfield"><label>Slot length</label><div class="suffix"><input id="dfSlotLen" type="number" min="5" step="5" value="55"><span class="u">min</span></div></div>
+        <div class="opfield"><label>Min days between games <span class="lbl-note">0 = allow same-day double-headers</span></label><div class="suffix"><input id="dfMinGap" type="number" min="0" max="6" step="1" value="0"><span class="u">days</span></div></div>
+      </div>
+      <div class="opfield"><label>Start times <span class="lbl-note">derived from the facility window on each night and the slot length above</span></label>
+        <div id="dfStartsPreview" class="startsby"></div>
+      </div>
+      <div class="opfield" id="dfForbidWrap">
+        <label>Never-meet pairs <span class="lbl-note">these two teams will never be scheduled against each other</span></label>
+        <div class="forbid-add">
+          <select id="dfForbidA"></select><span class="vs">vs</span><select id="dfForbidB"></select>
+          <button class="btn" id="dfForbidAdd" type="button">Add pair</button>
+        </div>
+        <div id="dfForbidList"></div>
+      </div>
+      <div id="dfErr" class="opwarn" hidden></div>
+    </div>
+    <div class="modal-foot"><button class="tbtn danger" id="dfRemove" type="button" style="margin-right:auto" hidden>Remove division</button><button class="tbtn" id="dfCancel" type="button">Cancel</button><button class="btn primary" id="dfSave" type="button">Save division</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="tpOverlay" hidden>
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="tpTitle">
+    <div class="modal-head"><h2 id="tpTitle">Team</h2><button class="x" id="tpClose" aria-label="Close">&times;</button></div>
+    <div class="modal-body" id="tpBody"></div>
+  </div>
+</div>
+
+<script>
+
+/* === embedded scheduling engine (Scheduler.runScheduler) === */
+/* League scheduling engine — browser + node. Pure: season package -> placed schedule.
+   Facility owns typed surfaces; a division uses a surface type. Concurrency is per (night, surface type):
+   games only contend for surfaces of their own type, so different sports sharing a night don't compete. */
+(function(root){
+"use strict";
+const pkk=(a,b)=>[a,b].sort().join('~');
+const DAYORDER=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DAYIDX=d=>{const i=DAYORDER.indexOf(d);return i<0?0:i;};
+const parseTime=t=>{const m=String(t).match(/(\d+):(\d+)\s*(am|pm)?/i);if(!m)return 0;let h=+m[1];const mn=+m[2],ap=(m[3]||'').toLowerCase();
+  if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;if(!ap&&h<8)h+=12;return h*60+mn;};
+
+function buildMeetings(teams,G,maxMeet,forbidden){
+  const fb=new Set((forbidden||[]).map(p=>pkk(p[0],p[1])));
+  const deg={},count={};teams.forEach(t=>deg[t]=0);
+  const add=(a,b)=>{const k=pkk(a,b);count[k]=(count[k]||0)+1;deg[a]++;deg[b]++;};
+  const canAdd=(a,b)=>a!==b&&!fb.has(pkk(a,b))&&(count[pkk(a,b)]||0)<maxMeet;
+  if(G>=teams.length-1){
+    // a full round-robin or more: seed one round-robin, then top up to G (proven path)
+    for(let i=0;i<teams.length;i++)for(let j=i+1;j<teams.length;j++){if(!fb.has(pkk(teams[i],teams[j])))add(teams[i],teams[j]);}
+    let guard=0;
+    while(teams.some(t=>deg[t]<G)&&guard++<10000){
+      const rem=teams.filter(t=>deg[t]<G).sort((a,b)=>(G-deg[b])-(G-deg[a]));
+      const cur=rem[0];let connected=0;
+      for(let i=1;i<rem.length&&deg[cur]<G;i++){const o=rem[i];if(canAdd(cur,o)){add(cur,o);connected++;}}
+      if(!connected)break;
+    }
+  }else{
+    // fewer games than a full round-robin: greedily realize exactly G per team without overshooting
+    let guard=0;
+    while(teams.some(t=>deg[t]<G)&&guard++<100000){
+      const need=teams.filter(t=>deg[t]<G).sort((a,b)=>(G-deg[b])-(G-deg[a]));
+      const cur=need[0];
+      const cand=need.filter(o=>o!==cur&&canAdd(cur,o))
+        .sort((a,b)=>((count[pkk(cur,a)]||0)-(count[pkk(cur,b)]||0))||((G-deg[b])-(G-deg[a])));
+      if(!cand.length)break;
+      add(cur,cand[0]);
+    }
+  }
+  const games=[];for(const k in count){const a=k.split('~')[0],b=k.split('~')[1];for(let m=0;m<count[k];m++)games.push({a,b});}
+  return {games,deg};
+}
+
+function scheduleWeeks(games,W,blackWeekOf){
+  // Geometry rule: prefer ONE game per team per week, so when there are more weeks than games
+  // each team simply sits out the extra weeks (byes). A second game in a week (double-header)
+  // is used only when the calendar can't fit the games one-per-week (weeks < games, or odd-count
+  // parity). softCap=1 expresses the preference; hardCap=2 absorbs the unavoidable doublers.
+  const bw=(t,w)=>blackWeekOf?blackWeekOf(t,w):false;   // team fully unavailable this week (blackout)
+  const wks=Array.from({length:W},()=>[]);
+  const pk=g=>[g.a,g.b].sort().join('|');
+  const tc=(w,t)=>wks[w].reduce((n,x)=>n+(x.a===t||x.b===t?1:0),0);
+  const pairWk=(w,k)=>wks[w].some(x=>pk(x)===k);
+  const pairAdj=(w,k)=>[w-1,w+1].some(j=>j>=0&&j<W&&wks[j].some(x=>pk(x)===k));
+  const byPair={};games.forEach(g=>{(byPair[pk(g)]=byPair[pk(g)]||[]).push(g);});
+  const order=[];let copy=0,added=true;
+  while(added){added=false;for(const k in byPair){if(byPair[k][copy]){order.push(byPair[k][copy]);added=true;}}copy++;}
+  const place=(g,allowAdj,cap)=>{const k=pk(g);let best=-1,bc=1e9;
+    for(let w=0;w<W;w++){
+      if(bw(g.a,w)||bw(g.b,w))continue;               // neither team can play a blacked-out week
+      if(pairWk(w,k))continue;
+      if(tc(w,g.a)>=cap||tc(w,g.b)>=cap)continue;
+      if(!allowAdj&&pairAdj(w,k))continue;
+      const cost=(tc(w,g.a)+tc(w,g.b))*100+wks[w].length;
+      if(cost<bc){bc=cost;best=w;}}
+    if(best<0)return false;wks[best].push(g);return true;};
+  // tiered placement: prefer one-per-week with no adjacent rematch; double up before allowing
+  // an adjacent rematch, and only relax adjacency as the final resort
+  const fail1=[];order.forEach(g=>{if(!place(g,false,1))fail1.push(g);});      // 1/week, no back-to-back
+  const fail2=[];fail1.forEach(g=>{if(!place(g,false,2))fail2.push(g);});      // allow double-header, still no back-to-back
+  const fail3=[];fail2.forEach(g=>{if(!place(g,true,2))fail3.push(g);});       // last resort: allow adjacency
+  fail3.forEach(g=>{const k=pk(g);let done=false;
+    for(let w=0;w<W;w++){if(bw(g.a,w)||bw(g.b,w))continue;if(tc(w,g.a)<2&&tc(w,g.b)<2&&!pairWk(w,k)){wks[w].push(g);done=true;break;}}
+    if(!done)for(let w=0;w<W;w++){if(tc(w,g.a)<2&&tc(w,g.b)<2&&!pairWk(w,k)){wks[w].push(g);break;}}});  // never lose a game
+  return wks;
+}
+
+function placeWeekend(games,ctx,wIndex){
+  const {gridNT,surfacesByType,typeOfTeam,nightsOf,evOnlyNT,hasMornNT,reqOf,gapOf,blackCellOf}=ctx;
+  const placed=[],unplaced=[];
+  const tyOf=t=>typeOfTeam[t];
+  const gridT=(t,d)=>(gridNT[d]&&gridNT[d][tyOf(t)])||null;
+  const blk=(t,d)=>blackCellOf?blackCellOf(t,wIndex,d):false;   // team blacked out on this (week,night) cell
+  const avoids=(t,d)=>reqOf(t).some(q=>q.type==='day'&&q.mode==='avoid'&&(q.days||[]).includes(d));
+  const anyPrefDay=t=>{let d=null;reqOf(t).forEach(q=>{if(q.type==='day'&&q.mode==='prefer')(q.days||[]).forEach(x=>d=x);});return d;};
+  const bandOf=t=>{let b=null;reqOf(t).forEach(q=>{if(q.type==='time'&&q.band)b=q.band;});return b;};
+  const gBand=g=>bandOf(g.a)||bandOf(g.b);
+  // cross-division coupling: coupled teams may not share a night+time slot (e.g. shared coach/family).
+  const coupleOf=ctx.coupleOf||(()=>[]);
+  const gameCouples=g=>{const a=coupleOf(g.a)||[],b=coupleOf(g.b)||[];return (a.length||b.length)?a.concat(b):null;};
+  const coupleBusy={};   // "night|time" -> Set(coupleId) placed so far this week
+  const coupleFree=(g,night,time)=>{const cs=gameCouples(g);if(!cs)return true;const bs=coupleBusy[night+'|'+time];return !bs||!cs.some(c=>bs.has(c));};
+  const markCouple=(g,night,time)=>{const cs=gameCouples(g);if(!cs)return;const k=night+'|'+time;(coupleBusy[k]=coupleBusy[k]||new Set());cs.forEach(c=>coupleBusy[k].add(c));};
+  // date-pinned time requests: a team asks for before/after a time on a specific date, which maps to
+  // this (week,night) cell. cellReq(g) is that constraint if either team has one for the cell.
+  const cellTimeOf=ctx.cellTimeOf?(t,d)=>ctx.cellTimeOf(t,wIndex,d):()=>null;
+  const cellReqOn=(g,night)=>cellTimeOf(g.a,night)||cellTimeOf(g.b,night)||null;
+  const effBandOn=(g,night)=>{const c=cellReqOn(g,night);return (c&&c.band)||gBand(g);};
+  const slotOKOn=(g,night,timeStr)=>{const c=cellReqOn(g,night);if(!c)return true;const m=parseTime(timeStr);
+    if(c.lo&&m<parseTime(c.lo))return false;if(c.hi&&m>parseTime(c.hi))return false;return true;};
+  const eligible=t=>{const ns=(nightsOf[t]||[]).filter(d=>gridT(t,d)&&!blk(t,d)&&!avoids(t,d));return ns.length?ns:(nightsOf[t]||[]).filter(d=>gridT(t,d)&&!blk(t,d));};
+  const latestSlot=(t,d)=>{const g=gridT(t,d);return g?Math.max.apply(null,g.map(parseTime)):0;};
+  const evOnlyT=(t,d)=>!!(evOnlyNT[d]&&evOnlyNT[d][tyOf(t)]);
+  const hasMornT=(t,d)=>!!(hasMornNT[d]&&hasMornNT[d][tyOf(t)]);
+  const prefNight=t=>{const el=eligible(t);if(!el.length)return null;
+    const pd=anyPrefDay(t);if(pd&&el.includes(pd))return pd;
+    const b=bandOf(t);
+    if(b==='late'){const ev=el.filter(d=>evOnlyT(t,d));if(ev.length)return ev[0];return el.slice().sort((x,y)=>latestSlot(t,y)-latestSlot(t,x))[0];}
+    if(b==='early'){const mo=el.filter(d=>hasMornT(t,d));if(mo.length)return mo[0];return el[0];}
+    return el.slice().sort((x,y)=>gridT(t,y).length-gridT(t,x).length)[0];
+  };
+  const prio=t=>{const ns=nightsOf[t]||[];if(ns.some(d=>avoids(t,d)||blk(t,d)))return 5;if(anyPrefDay(t))return 4;if(bandOf(t)==='late')return 3;if(bandOf(t)==='early')return 2;return 0;};
+  const feasible=(g,d)=>!!gridT(g.a,d)&&(nightsOf[g.a]||[]).includes(d)&&!blk(g.a,d)&&!blk(g.b,d)&&!avoids(g.a,d)&&!avoids(g.b,d);
+  const gd=games.map((g,i)=>({g,i,day:(prio(g.a)>=prio(g.b)?prefNight(g.a):prefNight(g.b))}));
+  gd.forEach(x=>{if(!feasible(x.g,x.day))x.day=(nightsOf[x.g.a]||[]).find(n=>feasible(x.g,n))||x.day;});
+  const locked=new Set();
+  const teams=[...new Set(games.flatMap(g=>[g.a,g.b]))].sort((x,y)=>prio(y)-prio(x));
+  teams.forEach(t=>{const arr=gd.filter(x=>x.g.a===t||x.g.b===t);if(arr.length<2)return;
+    const opp=x=>x.g.a===t?x.g.b:x.g.a;
+    const feas=d=>!!gridT(t,d)&&(nightsOf[t]||[]).includes(d)&&!blk(t,d)&&!avoids(t,d)&&arr.every(x=>!blk(opp(x),d)&&!avoids(opp(x),d));
+    const lk=arr.find(x=>locked.has(x.i));
+    // minimum days between games: if this team must play two games this week and its division sets a
+    // gap, put them on two different days >= gap apart rather than stacking them. A same-day
+    // double-header is the fallback (and is itself exempt from the gap rule).
+    const gap=gapOf?gapOf(t):0;
+    if(gap>0&&arr.length===2&&!lk){
+      const dayOK=(x,d)=>!!gridT(t,d)&&(nightsOf[t]||[]).includes(d)&&!blk(t,d)&&!avoids(t,d)&&!blk(opp(x),d)&&!avoids(opp(x),d);
+      const days=nightsOf[t]||[];let chosen=null;
+      for(let i=0;i<days.length&&!chosen;i++)for(let j=0;j<days.length;j++){
+        if(i===j)continue;
+        if(Math.abs(DAYIDX(days[i])-DAYIDX(days[j]))<gap)continue;
+        if(dayOK(arr[0],days[i])&&dayOK(arr[1],days[j])){chosen=[days[i],days[j]];break;}
+      }
+      if(chosen){arr[0].day=chosen[0];locked.add(arr[0].i);arr[1].day=chosen[1];locked.add(arr[1].i);return;}
+    }
+    let decider=t;if(prio(t)===0){const o=arr.map(opp).sort((a,b)=>prio(b)-prio(a))[0];if(o&&prio(o)>0)decider=o;}
+    let d=(lk&&feas(lk.day))?lk.day:(feas(prefNight(decider))?prefNight(decider):(nightsOf[t]||[]).find(feas));
+    if(!d)d=arr[0].day;
+    arr.forEach(x=>{x.day=d;locked.add(x.i);});});
+  const keyNT=(d,ty)=>d+'||'+ty;
+  [...new Set(gd.map(x=>keyNT(x.day,tyOf(x.g.a))))].forEach(key=>{
+    const parts=key.split('||'),night=parts[0],ty=parts[1];
+    const cap=(surfacesByType[ty]||[]).length*((gridNT[night]&&gridNT[night][ty])||[]).length;
+    let here=gd.filter(x=>x.day===night&&tyOf(x.g.a)===ty);
+    if(here.length<=cap)return;
+    const pr=x=>Math.max(prio(x.g.a),prio(x.g.b));
+    here.sort((a,b)=>pr(a)-pr(b));
+    let over=here.length-cap,i=0;
+    while(over>0&&i<here.length){const g=here[i].g;
+      const alt=(nightsOf[g.a]||[]).find(n=>n!==night&&feasible(g,n));
+      if(alt){gd.forEach(x=>{if(x.day===night&&tyOf(x.g.a)===ty&&([x.g.a,x.g.b].includes(g.a)||[x.g.a,x.g.b].includes(g.b))){x.day=alt;over--;}});}
+      i++;}
+  });
+  const groups={};gd.forEach(x=>{const ty=tyOf(x.g.a);(groups[keyNT(x.day,ty)]=groups[keyNT(x.day,ty)]||[]).push(x.g);});
+  Object.keys(groups).forEach(key=>{
+    const parts=key.split('||'),night=parts[0],ty=parts[1];
+    const dg=groups[key],times=(gridNT[night]&&gridNT[night][ty])||[],surfaces=surfacesByType[ty]||[];
+    const F=surfaces.length,D=times.length;
+    if(!F||!D){dg.forEach(g=>unplaced.push(g));return;}
+    const cnt={};dg.forEach(g=>{cnt[g.a]=(cnt[g.a]||0)+1;cnt[g.b]=(cnt[g.b]||0)+1;});
+    const k=Math.max(Math.ceil(dg.length/F),Math.max(1,...Object.values(cnt)));
+    const evo=!!(evOnlyNT[night]&&evOnlyNT[night][ty]);
+    const hasEarly=dg.some(g=>effBandOn(g,night)==='early'),hasLate=dg.some(g=>effBandOn(g,night)==='late');
+    const needsEarly=hasEarly||dg.some(g=>{const c=cellReqOn(g,night);return !!(c&&c.hi);});   // a pinned "before T" needs early slots
+    let s=(!needsEarly&&(evo||(hasLate&&!hasEarly)))?D-k:0;s=Math.max(0,Math.min(s,D-k));
+    const rank=g=>effBandOn(g,night)==='early'?0:(effBandOn(g,night)==='late'?2:1);
+    const rem=dg.slice().sort((a,b)=>rank(a)-rank(b));
+    // visit the compressed block first (keeps games contiguous), then overflow to earlier slots only
+    // when a game can't fit the block (e.g. a couple/pin/capacity constraint forces it earlier)
+    const visit=[];for(let i=s;i<D;i++)visit.push(i);for(let i=s-1;i>=0;i--)visit.push(i);
+    const used=Array.from({length:D},()=>({inSlot:new Set(),f:0}));
+    rem.forEach(g=>{
+      for(const ti of visit){
+        const u=used[ti];
+        if(u.f>=F)continue;
+        if(u.inSlot.has(g.a)||u.inSlot.has(g.b))continue;
+        if(!slotOKOn(g,night,times[ti]))continue;
+        if(!coupleFree(g,night,times[ti]))continue;
+        placed.push(Object.assign({},g,{day:night,ti,field:u.f,surface:surfaces[u.f].name,surfaceId:surfaces[u.f].id,time:times[ti]}));
+        markCouple(g,night,times[ti]);
+        u.inSlot.add(g.a);u.inSlot.add(g.b);u.f++;
+        return;
+      }
+      unplaced.push(g);
+    });
+  });
+  placed.forEach(p=>{if(Math.random()<0.5){p.home=p.a;p.visitor=p.b;}else{p.home=p.b;p.visitor=p.a;}});
+  return {placed,unplaced};
+}
+
+function deriveSurfaces(pkg,opts){const n=(opts&&opts.fields)||pkg.fields||2;const out=[];for(let i=0;i<n;i++)out.push({id:'s'+(i+1),name:'Field '+(i+1),type:'play'});return out;}
+
+function runScheduler(pkg,opts){
+  opts=opts||{};
+  const W=opts.weeks||8;
+  const surfaces=(pkg.facility&&pkg.facility.surfaces&&pkg.facility.surfaces.length)?pkg.facility.surfaces:deriveSurfaces(pkg,opts);
+  const defaultType=surfaces[0]?surfaces[0].type:'play';
+  const surfacesByType={};surfaces.forEach(s=>{(surfacesByType[s.type]=surfacesByType[s.type]||[]).push({id:s.id,name:s.name});});
+  const divType={};pkg.divisions.forEach(d=>divType[d.name]=d.surfaceType||defaultType);
+  const typeOfTeam={};pkg.divisions.forEach(d=>d.teams.forEach(t=>typeOfTeam[t.name]=divType[d.name]));
+  const nightsOf={};pkg.divisions.forEach(d=>d.teams.forEach(t=>nightsOf[t.name]=d.nights));
+  const gridNT={};
+  pkg.divisions.forEach(d=>{const ty=divType[d.name];(d.nights||[]).forEach(n=>{
+    gridNT[n]=gridNT[n]||{};const set=new Set(gridNT[n][ty]||[]);(d.starts[n]||[]).forEach(t=>set.add(t));
+    gridNT[n][ty]=[...set].sort((a,b)=>parseTime(a)-parseTime(b));});});
+  const evOnlyNT={},hasMornNT={};
+  Object.keys(gridNT).forEach(n=>{evOnlyNT[n]={};hasMornNT[n]={};Object.keys(gridNT[n]).forEach(ty=>{
+    const mins=gridNT[n][ty].map(parseTime);hasMornNT[n][ty]=mins.some(m=>m<720);evOnlyNT[n][ty]=mins.some(m=>m>=1140)&&!hasMornNT[n][ty];});});
+  const reqIndex={};pkg.divisions.forEach(d=>d.teams.forEach(t=>reqIndex[t.name]=t.requests||[]));
+  const reqOf=name=>reqIndex[name]||[];
+  const gapIndex={};pkg.divisions.forEach(d=>d.teams.forEach(t=>gapIndex[t.name]=d.minGap||0));
+  const gapOf=name=>gapIndex[name]||0;
+  // team blackouts: precomputed by the caller as blacked (week,night) cells and fully-blacked weeks
+  const blackCell={},blackWeek={};
+  pkg.divisions.forEach(d=>d.teams.forEach(t=>{
+    blackCell[t.name]=new Set((t.blackCells||[]).map(c=>c[0]+'|'+c[1]));
+    blackWeek[t.name]=new Set(t.blackWeeks||[]);
+  }));
+  const blackCellOf=(name,w,night)=>{const s=blackCell[name];return s?s.has(w+'|'+night):false;};
+  const blackWeekOf=(name,w)=>{const s=blackWeek[name];return s?s.has(w):false;};
+  // date-pinned time constraints: team -> {"w|night": {band,lo,hi}}
+  const cellTime={};
+  pkg.divisions.forEach(d=>d.teams.forEach(t=>{const m={};(t.cellTime||[]).forEach(c=>{m[c.w+'|'+c.night]={band:c.band,lo:c.lo,hi:c.hi};});cellTime[t.name]=m;}));
+  const cellTimeOf=(name,w,night)=>{const m=cellTime[name];return m?(m[w+'|'+night]||null):null;};
+  // cross-division couples: teams carry shared couple ids; two teams with a shared id can't share a slot
+  const coupleIdx={};
+  pkg.divisions.forEach(d=>d.teams.forEach(t=>{coupleIdx[t.name]=t.couples||[];}));
+  const coupleOf=name=>coupleIdx[name]||[];
+  const ctx={gridNT,surfacesByType,typeOfTeam,nightsOf,evOnlyNT,hasMornNT,reqOf,gapOf,blackCellOf,cellTimeOf,coupleOf};
+  const perDiv={};
+  pkg.divisions.forEach(d=>{const teams=d.teams.map(t=>t.name);const r=buildMeetings(teams,d.games,d.maxMeet,d.forbidden);perDiv[d.name]={games:r.games,deg:r.deg,wks:scheduleWeeks(r.games,W,blackWeekOf),teams};});
+  const schedule=[];
+  for(let w=0;w<W;w++){const wkGames=[];pkg.divisions.forEach(d=>perDiv[d.name].wks[w].forEach(g=>wkGames.push(Object.assign({},g,{div:d.name,type:divType[d.name]}))));schedule.push(placeWeekend(wkGames,ctx,w));}
+  return {pkg,perDiv,schedule,gridNT,surfacesByType,divType,typeOfTeam,evOnlyNT,hasMornNT,W};
+}
+
+const API={buildMeetings,scheduleWeeks,placeWeekend,runScheduler,parseTime};
+if(typeof module!=='undefined'&&module.exports)module.exports=API;
+root.Scheduler=API;
+})(typeof self!=='undefined'?self:this);
+
+</script>
+<script>
+(function(){
+  const FLOOR=(g,m)=>Math.ceil(g/m)+1;
+  // ---- facility: physical plant defined once; surfaces are typed; concurrency derives from compatible surfaces ----
+  let FACILITY={
+    name:"",
+    seasonStart:"",
+    seasonEnd:"",
+    registrationUrl:"",
+    blackouts:[],
+    nights:[
+      {day:"Mon",first:"6:10pm",last:"11:25pm"},
+      {day:"Tue",first:"6:10pm",last:"11:25pm"},
+      {day:"Wed",first:"6:10pm",last:"11:25pm"},
+      {day:"Thu",first:"6:10pm",last:"11:25pm"},
+      {day:"Sat",first:"9:00am",last:"12:00pm"}
+    ],
+    surfaces:[
+      {id:"surf_fld1",name:"Field 1",type:"soccer"},
+      {id:"surf_fld2",name:"Field 2",type:"soccer"}
+    ]
+  };
+  // ---- remember facility settings across sessions (per browser) ----
+  const FAC_KEY="leagueMgr.facility.v1";
+  const defaultFacility=()=>({name:"",seasonStart:"",seasonEnd:"",
+    nights:[{day:"Mon",first:"6:10pm",last:"11:25pm"},{day:"Tue",first:"6:10pm",last:"11:25pm"},{day:"Wed",first:"6:10pm",last:"11:25pm"},{day:"Thu",first:"6:10pm",last:"11:25pm"},{day:"Sat",first:"9:00am",last:"12:00pm"}],
+    surfaces:[{id:"surf_fld1",name:"Field 1",type:"soccer"},{id:"surf_fld2",name:"Field 2",type:"soccer"}]});
+  function persistFacility(){try{localStorage.setItem(FAC_KEY,JSON.stringify(FACILITY));}catch(_){}}   // no-op if storage unavailable
+  function loadFacility(){try{const s=localStorage.getItem(FAC_KEY);if(s){const f=JSON.parse(s);
+    if(f&&typeof f==="object"&&Array.isArray(f.nights)&&Array.isArray(f.surfaces)){
+      FACILITY=Object.assign({name:"",seasonStart:"",seasonEnd:"",nights:[],surfaces:[]},f);return true;}}}catch(_){}return false;}
+  function forgetFacility(){try{localStorage.removeItem(FAC_KEY);}catch(_){}}
+  // ---- remember the whole working season (facility + divisions + registrations) across sessions ----
+  const WS_KEY="leagueMgr.workspace.v1";
+  function persistWorkspace(){try{localStorage.setItem(WS_KEY,JSON.stringify({schemaVersion:3,savedAt:new Date().toISOString(),season:($("season")?$("season").value:""),facility:FACILITY,divisions:DIVISIONS,regs:REGS}));}catch(_){}}
+  function loadWorkspace(){try{const s=localStorage.getItem(WS_KEY);if(s){const d=JSON.parse(s);
+    if(d&&typeof d==="object"&&d.facility&&Array.isArray(d.divisions)&&Array.isArray(d.regs)){
+      FACILITY=Object.assign({name:"",seasonStart:"",seasonEnd:"",nights:[],surfaces:[]},d.facility);
+      DIVISIONS=d.divisions.map(x=>Object.assign({forbidden:[],nights:[],starts:{}},x));
+      REGS=d.regs;
+      regSeq=REGS.reduce((m,r)=>{const n=parseInt(String(r.id||"").replace(/\D/g,""),10);return Math.max(m,isNaN(n)?0:n);},0);
+      if(d.season){const sel=$("season");if(sel){if(![...sel.options].some(o=>o.value===d.season)){const o=document.createElement("option");o.textContent=d.season;sel.appendChild(o);}sel.value=d.season;}}
+      return true;}}}catch(_){}return false;}
+  function forgetWorkspace(){try{localStorage.removeItem(WS_KEY);}catch(_){}}
+  const surfaceTypes=()=>[...new Set(FACILITY.surfaces.map(s=>s.type))];
+  const surfacesOfType=ty=>FACILITY.surfaces.filter(s=>s.type===ty);
+  const facNight=day=>FACILITY.nights.find(n=>n.day===day);
+  const facDays=()=>FACILITY.nights.map(n=>n.day);
+  // derive a night's start times from the facility window (first..latest) stepped by the division's slot length
+  function genStarts(first,last,slotLen){
+    // parse to absolute minutes; bare times follow the engine convention (hour < 8 => PM) so an
+    // evening window like 6:10-11:25 reads as 18:10-23:25, never as morning
+    const parse=s=>{const m=(s||"").trim().match(/^(\d{1,2}):(\d{2})\s*([ap])\.?m?\.?$/i);
+      if(m){let h=+m[1];const mn=+m[2],ap=m[3].toLowerCase();if(ap==="p"&&h<12)h+=12;if(ap==="a"&&h===12)h=0;return h*60+mn;}
+      const b=(s||"").trim().match(/^(\d{1,2}):(\d{2})$/);if(b){let h=+b[1];if(h<8)h+=12;return h*60+(+b[2]);}
+      return null;};
+    let fm=parse(first),lm=parse(last);const len=Math.max(1,+slotLen||55);
+    if(fm==null||lm==null)return [];
+    if(lm<=fm)lm+=720;                              // window crosses noon/midnight: bump the latest
+    const out=[];
+    for(let t=fm;t<=lm+0.5;t+=len){const h=Math.floor(t/60)%24,mn=t%60;
+      out.push((h%12||12)+":"+String(mn).padStart(2,"0")+(h>=12?"pm":"am"));} // always explicit, so every parser agrees
+    return out;
+  }
+  const divStarts=d=>{const o={};(d.nights||[]).forEach(day=>{const fn=facNight(day);if(fn)o[day]=genStarts(fn.first,fn.last,d.slotLen||55);});return o;};
+  function recomputeStarts(){DIVISIONS.forEach(d=>{d.starts=divStarts(d);});}
+  // ---- small built-in sample (swap for a test batch / shared store later) ----
+  // divisions carry scheduling structure (nights, per-night starts, surface type, forbidden pairs)
+  let DIVISIONS=[];
+  // requests: {label, flag} for display; typed ones (type:"day"|"time") get re-validated on move/swap
+  let regSeq=0;
+  const reg=(team,captain,div,state,fixtures,reqs)=>({id:"reg_"+(++regSeq).toString().padStart(4,"0"),team,captain,div,state,fixtures:fixtures||0,reqs:reqs||[],archived:false});
+  let REGS=[];
+
+  const $=id=>document.getElementById(id);
+  let activeFilter="all",searchTerm="",expanded=new Set();
+  const inDiv=d=>REGS.filter(r=>r.div===d);
+  const count=(d,st)=>inDiv(d).filter(r=>r.state===st&&!r.archived).length;
+  const divById=id=>DIVISIONS.find(d=>d.id===id);
+  const canRestructure=r=>!r.archived&&r.fixtures===0;
+  // per-night start times: div.starts is { night: [times] }. These helpers read across nights.
+  const DAY_ORDER=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  const unionStarts=d=>{const o=d.starts||{};const all=[];(d.nights||[]).forEach(n=>(o[n]||[]).forEach(t=>all.push(t)));return [...new Set(all)];};
+  const toMin=t=>{let m=(t||"").match(/(\d{1,2}):(\d{2})\s*([ap])\.?m?\.?/i);if(m){let h=+m[1];const mn=+m[2],ap=m[3].toLowerCase();if(ap==="p"&&h<12)h+=12;if(ap==="a"&&h===12)h=0;return h*60+mn;}m=(t||"").match(/(\d{1,2}):(\d{2})/);if(!m)return 0;let h=+m[1];if(h<8)h+=12;return h*60+(+m[2]);};
+  const startsRange=d=>{const u=unionStarts(d);if(!u.length)return "none set";const s=u.slice().sort((a,b)=>toMin(a)-toMin(b));return s[0]+"\u2013"+s[s.length-1];};
+  const startsSig=d=>unionStarts(d).slice().sort((a,b)=>toMin(a)-toMin(b)).join("|");
+  // re-validate a registration's typed requests against a destination division's structure
+  function reval(r,toDiv){
+    const fromDiv=divById(r.div),bad=[];
+    r.reqs.forEach(q=>{
+      if(q.type==="day"){
+        const hit=(q.days||[]).filter(d=>toDiv.nights.includes(d));
+        if(q.mode==="prefer"&&!hit.length)bad.push(`“${q.label}” — ${toDiv.name} plays ${toDiv.nights.join("/")}`);
+        if(q.mode==="avoid"&&hit.length===toDiv.nights.length)bad.push(`“${q.label}” — would block every ${toDiv.name} night`);
+      }else if(q.type==="time"){
+        if(!fromDiv||startsSig(fromDiv)!==startsSig(toDiv))
+          bad.push(`“${q.label}” — re-check against ${toDiv.name} start times (${startsRange(toDiv)})`);
+      }
+    });
+    return bad;
+  }
+  const stats=div=>({ap:count(div.id,"approved"),pe:count(div.id,"pending"),wl:count(div.id,"waitlisted"),
+    de:count(div.id,"declined"),floor:FLOOR(div.games,div.maxMeet)});
+
+  function divStatus(div){
+    const s=stats(div);
+    if(s.ap>div.cap)return{cls:"over",label:"Over cap",note:`${s.ap} approved exceeds the cap of ${div.cap}.`};
+    if(s.ap===0)return{cls:"hold",label:"No approvals",note:`Approve teams to start. Needs ${s.floor}\u2013${div.cap} to schedule.`};
+    if(s.ap<s.floor)return{cls:"hold",label:"Below floor",note:`${s.ap} approved \u2014 needs \u2265${s.floor} to schedule, or apply the under-subscription policy (shrink / merge).`};
+    let note=`Ready: ${s.ap} approved, within the ${s.floor}\u2013${div.cap} range.`;
+    if(s.ap%2===1)note+=" Odd count \u2014 one team byes each single week.";
+    return{cls:"go",label:s.ap>=div.cap?"Full":"Ready",note};
+  }
+
+  function passFilter(div){
+    if(searchTerm&&!div.name.toLowerCase().includes(searchTerm))return false;
+    const s=stats(div),st=divStatus(div);
+    if(activeFilter==="approvals")return s.pe>0;
+    if(activeFilter==="short")return s.ap<s.floor;
+    if(activeFilter==="ready")return st.cls==="go";
+    if(activeFilter==="waitlist")return s.wl>0;
+    return true;
+  }
+
+  function actsFor(r,div){
+    const full=count(div.id,"approved")>=div.cap;
+    if(r.state==="pending")return [
+      full?{a:"waitlist",t:"Full \u2192 waitlist",cls:"warn"}:{a:"approve",t:"Approve",cls:"go"},
+      full?null:{a:"waitlist",t:"Waitlist",cls:""},
+      {a:"decline",t:"Decline",cls:"danger"}].filter(Boolean);
+    if(r.state==="approved")return[{a:"revoke",t:"Revoke",cls:""}];
+    if(r.state==="waitlisted")return[full?null:{a:"approve",t:"Promote",cls:"go"},{a:"decline",t:"Decline",cls:"danger"}].filter(Boolean);
+    if(r.state==="declined")return[{a:"restore",t:"Restore",cls:""}];
+    return[];
+  }
+  function structFor(r){
+    if(r.archived)return [{a:"restore",t:"Restore",cls:"go"}];
+    if(r.fixtures>0)return [];           // locked while scheduled
+    return [{a:"move",t:"Move",cls:"sub"},{a:"swap",t:"Swap",cls:"sub"},{a:"archive",t:"Archive",cls:"danger"}];
+  }
+  const rowHtml=(r,div)=>{
+    const reqs=r.reqs.length?r.reqs.map(q=>`<span class="rq ${q.flag}">${q.label}${q.flag==="hard"?" \u00b7 hard":""}</span>`).join(""):`<span class="rq none">No requests</span>`;
+    const stateActs=r.archived?[]:actsFor(r,div);
+    const acts=stateActs.concat(structFor(r)).map(a=>`<button class="ab ${a.cls}" data-act="${a.a}" data-id="${r.id}">${a.t}</button>`).join("");
+    let status;
+    if(r.archived)status=`<span class="badge archived">archived</span>`;
+    else{const sch=r.state==="approved"?`<span class="sch">\u2713 schedulable</span>`:"";
+      const lock=r.fixtures>0?`<span class="lockbadge" title="Has placed fixtures — clear them to move, swap, or archive">\u{1F512} ${r.fixtures} games</span>`:"";
+      status=`<span class="badge ${r.state}">${r.state}</span>${sch}${lock}`;}
+    return `<tr class="${r.archived?"arch":r.state==="waitlisted"?"wl":""}"><td><div class="team">${r.team}</div><div class="cap">${r.captain} \u00b7 ${r.id}</div></td>
+      <td><div class="reqs">${reqs}</div></td><td>${status}</td><td><div class="acts">${acts}</div></td></tr>`;
+  };
+
+  function renderSummary(){
+    const tot=REGS.length,ap=REGS.filter(r=>r.state==="approved").length,pe=REGS.filter(r=>r.state==="pending").length,
+      wl=REGS.filter(r=>r.state==="waitlisted").length,
+      ready=DIVISIONS.filter(d=>divStatus(d).cls==="go").length,
+      needAppr=DIVISIONS.filter(d=>stats(d).pe>0).length;
+    const stat=(k,v,c)=>`<div class="stat"><div class="k">${k}</div><div class="v ${c||""}">${v}</div></div>`;
+    $("summary").innerHTML=stat("Divisions",DIVISIONS.length)+stat("Teams",tot)+stat("Approved",ap,"g")
+      +stat("Pending",pe,"a")+stat("Waitlisted",wl,"a")+stat("Divisions ready",ready+" / "+DIVISIONS.length,"g")
+      +stat("Need approvals",needAppr,needAppr?"a":"");
+  }
+
+  function renderDivisions(){
+    const list=DIVISIONS.filter(passFilter);
+    $("showing").textContent=`${list.length} of ${DIVISIONS.length} divisions`;
+    $("divisions").innerHTML=list.map(div=>{
+      const s=stats(div),st=divStatus(div),open=expanded.has(div.id);
+      const apW=Math.min(s.ap,div.cap)/div.cap*100, peW=Math.min(s.pe,Math.max(0,div.cap-s.ap))/div.cap*100;
+      const head=`<div class="dh ${st.cls}" data-toggle="${div.id}">
+        <span class="chev ${open?"open":""}">\u25B8</span>
+        <div class="dn"><div class="nm">${div.name}</div><div class="meta">cap ${div.cap} \u00b7 floor ${s.floor}</div></div>
+        <div class="fillwrap"><div class="fillbar"><span class="seg ap" style="width:${apW}%"></span><span class="seg pe" style="width:${peW}%"></span></div><span class="fillcnt">${s.ap}/${div.cap}</span></div>
+        <div class="hbadges"><button class="hb editbtn" data-divedit="${div.id}" type="button" title="Edit division">Edit</button>${s.pe?`<span class="hb pend">${s.pe} to approve</span>`:""}${s.wl?`<span class="hb wl">${s.wl} waitlist</span>`:""}<span class="ready ${st.cls}">${st.label}</span></div></div>`;
+      let detail="";
+      if(open){
+        const active=inDiv(div.id).filter(r=>!r.archived);
+        const main=active.filter(r=>r.state!=="waitlisted"),wls=active.filter(r=>r.state==="waitlisted");
+        const arch=inDiv(div.id).filter(r=>r.archived);
+        let body=`<table class="regs"><thead><tr><th>Team</th><th>Requests</th><th>Status</th><th></th></tr></thead><tbody>`+(main.length?main.map(r=>rowHtml(r,div)).join(""):`<tr><td colspan="4" class="emptyrow">No active teams.</td></tr>`);
+        if(wls.length)body+=`</tbody></table><div class="wlhead">Waitlist \u00b7 ${wls.length}</div><table class="regs"><tbody>`+wls.map(r=>rowHtml(r,div)).join("");
+        if(arch.length)body+=`</tbody></table><div class="wlhead arch">Archived \u00b7 ${arch.length}</div><table class="regs"><tbody>`+arch.map(r=>rowHtml(r,div)).join("");
+        body+=`</tbody></table>`;
+        detail=`<div class="detail"><div class="divnote">${st.note}</div>${body}</div>`;
+      }
+      return `<div class="divcard">${head}${detail}</div>`;
+    }).join("")||`<div class="divcard"><div class="divnote">${DIVISIONS.length?"No divisions match this filter.":"No divisions yet — load a test batch or add teams to populate the season."}</div></div>`;
+  }
+  function render(){renderSummary();renderDivisions();renderDivList();persistWorkspace();}
+
+  // ---- workspace step navigation (Facility -> Divisions -> Teams -> Schedule -> Analyze) ----
+  const STEPS=["facility","divisions","teams","schedule","analyze"];
+  function showStep(step){
+    STEPS.forEach(s=>{const v=$("view-"+s);if(v)v.hidden=(s!==step);});
+    document.querySelectorAll("#stepper button").forEach(b=>b.setAttribute("aria-current",b.dataset.step===step?"step":"false"));
+    if(step==="facility")renderFacility();
+    if(step==="divisions")renderDivList();
+    if(step==="analyze")renderAnalyze(lastResult);
+  }
+  // ---- real-calendar mapping: week buckets -> dates, anchored per night from the season start ----
+  const JSDOW={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+  const MON3=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const DOW3=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  function parseDateLocal(str){if(!str)return null;const m=String(str).match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3]);return isNaN(d)?null:d;}
+  function seasonStartDate(){return parseDateLocal(FACILITY.seasonStart);}
+  function seasonEndDate(){return parseDateLocal(FACILITY.seasonEnd);}
+  function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+  function firstPlayDate(start,night){const want=JSDOW[night];if(want==null||!start)return null;let d=new Date(start);for(let i=0;i<7;i++){if(d.getDay()===want)return d;d=addDays(d,1);}return null;}
+  function blackoutRanges(){return (FACILITY.blackouts||[]).map(b=>({s:parseDateLocal(b.start),e:parseDateLocal(b.end||b.start),label:b.label||""})).filter(r=>r.s&&r.e&&r.e>=r.s);}
+  function isBlackedDate(d){if(!d)return false;return blackoutRanges().some(r=>d>=r.s&&d<=r.e);}
+  function occ(start,end,night){let d=firstPlayDate(start,night);if(!d)return 0;let n=0;while(d<=end){if(!isBlackedDate(d))n++;d=addDays(d,7);}return n;}
+  // date for a game placed in bucket w (0-indexed) on a given night, skipping facility blackout dates
+  function gameDate(w,night){const s=seasonStartDate();if(!s)return null;let d=firstPlayDate(s,night);if(!d)return null;
+    let k=0,guard=0;while(guard++<520){if(!isBlackedDate(d)){if(k===w)return d;k++;}d=addDays(d,7);}return d;}
+  function fmtDate(d){return d?DOW3[d.getDay()]+" "+MON3[d.getMonth()]+" "+d.getDate():"";}
+  function fmtGameDate(w,night){return fmtDate(gameDate(w,night));}
+  function usedNights(){const set=new Set();DIVISIONS.forEach(d=>(d.nights||[]).forEach(n=>set.add(n)));if(!set.size)FACILITY.nights.forEach(n=>set.add(n.day));if(!set.size)["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(n=>set.add(n));return [...set];}
+  function seasonWeeks(){
+    const s=seasonStartDate(),e=seasonEndDate();
+    if(!s||!e||e<s)return 8;
+    return Math.max(1,...usedNights().map(n=>occ(s,e,n)));
+  }
+  // ---------- random batch generator (stress testing) ----------
+  const SPORT_SLOT={soccer:55,volleyball:45,basketball:50,futsal:45,hockey:60};
+  function genBatch(cfg){
+    const seed0=(cfg.seed||Date.now())>>>0;let sd=seed0||123456789;
+    const R=()=>{sd^=sd<<13;sd^=sd>>>17;sd^=sd<<5;sd>>>=0;return sd/4294967296;};
+    const pick=a=>a[Math.floor(R()*a.length)],ri=(a,b)=>a+Math.floor(R()*(b-a+1)),chance=p=>R()<p;
+    const pc=s=>{const m=String(s).match(/(\d{1,2}):(\d{2})\s*(am|pm)?/i);if(!m)return 0;let h=+m[1];const mn=+m[2],ap=m[3]?m[3].toLowerCase():null;if(ap==="pm"&&h<12)h+=12;if(ap==="am"&&h===12)h=0;return h*60+mn;};
+    const fc=t=>{let h=Math.floor(t/60),m=t%60;const ap=h>=12?"pm":"am";let hh=h%12||12;return hh+":"+String(m).padStart(2,"0")+ap;};
+    const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const start=parseDateLocal(cfg.seasonStart),end=parseDateLocal(cfg.seasonEnd);
+    const win={youth:cfg.youthWindow,adult:cfg.adultWindow};
+    const sports=cfg.sports&&cfg.sports.length?cfg.sports:["soccer"];
+    // divisions
+    const divisions=[];
+    for(let i=0;i<cfg.numDivisions;i++){
+      const tag=cfg.tagMode==="youth"?"youth":cfg.tagMode==="adult"?"adult":(chance(0.5)?"youth":"adult");
+      const w=win[tag],sport=pick(sports),slotLen=SPORT_SLOT[sport]||55;
+      const wd=w.days.slice(),nights=[],nN=(wd.length>=2&&chance(0.35))?2:1;
+      while(nights.length<nN&&wd.length)nights.push(wd.splice(Math.floor(R()*wd.length),1)[0]);
+      nights.sort((a,b)=>DAYORDER.indexOf(a)-DAYORDER.indexOf(b));
+      const teams=ri(cfg.teamRange[0],cfg.teamRange[1]);
+      const wksAvail=Math.max(...nights.map(n=>occ(start,end,n)));
+      let games=Math.max(1,Math.min(ri(cfg.gamesRange[0],cfg.gamesRange[1]),2*(teams-1),2*wksAvail));
+      const starts={};nights.forEach(n=>starts[n]=genStarts(w.early,w.late,slotLen));
+      divisions.push({id:"div_"+i+"_"+Math.floor(R()*1e6).toString(36),tag,sport,surfaceType:sport,nights,starts,slotLen,cap:teams,teamsWanted:teams,games,maxMeet:2,minGap:0,forbidden:[],
+        name:`${sport[0].toUpperCase()+sport.slice(1)} ${tag==="youth"?"U"+pick([10,12,14,16]):"Adult "+pick(["A","B","C"])} ${i+1}`});
+    }
+    // surfaces per sport by tightness vs per-night peak
+    const surfBy={};
+    sports.forEach(sport=>{const ds=divisions.filter(d=>d.sport===sport);if(!ds.length)return;
+      const demand=ds.reduce((s,d)=>s+d.teamsWanted*d.games/2,0);
+      const nS={};ds.forEach(d=>d.nights.forEach(n=>nS[n]=Math.max(nS[n]||0,d.starts[n].length)));
+      let supPer=0;Object.keys(nS).forEach(n=>supPer+=nS[n]*occ(start,end,n));
+      const seasonNeed=Math.ceil(demand/Math.max(1,supPer));
+      const pn={};ds.forEach(d=>d.nights.forEach(n=>pn[n]=(pn[n]||0)+Math.ceil(d.teamsWanted/2/d.nights.length)));
+      const peak=Math.max(1,...Object.keys(pn).map(n=>Math.ceil(pn[n]/Math.max(1,nS[n]))));
+      surfBy[sport]=cfg.tightness==="oversubscribed"?Math.max(1,Math.floor(peak*0.8)):cfg.tightness==="snug"?Math.max(1,peak):Math.max(seasonNeed,Math.ceil(peak*1.2));
+    });
+    // facility
+    const nh={};divisions.forEach(d=>d.nights.forEach(n=>{const e=pc(win[d.tag].early),l=pc(win[d.tag].late);if(!nh[n])nh[n]={e,l};else{nh[n].e=Math.min(nh[n].e,e);nh[n].l=Math.max(nh[n].l,l);}}));
+    const facNights=Object.keys(nh).sort((a,b)=>DAYORDER.indexOf(a)-DAYORDER.indexOf(b)).map(n=>({day:n,first:fc(nh[n].e),last:fc(nh[n].l)}));
+    const surfaces=[];sports.forEach(sport=>{for(let i=0;i<(surfBy[sport]||0);i++)surfaces.push({id:"surf_"+sport+"_"+i,name:`${sport[0].toUpperCase()+sport.slice(1)} ${i+1}`,type:sport});});
+    const facility={name:cfg.facilityName||"Generated Facility",seasonStart:cfg.seasonStart,seasonEnd:cfg.seasonEnd,registrationUrl:"",blackouts:[],nights:facNights,surfaces};
+    // teams
+    const regs=[];let seq=0;
+    divisions.forEach(d=>{for(let k=0;k<d.teamsWanted;k++)regs.push({id:"reg_gen_"+(seq++),team:`${d.name} \u00b7 Team ${k+1}`,captain:"Captain "+(k+1),email:`gen${seq}@example.com`,phone:"",div:d.id,state:"approved",fixtures:0,archived:false,reqs:[],plain:[],tag:d.tag});});
+    // forbidden pairs (rare)
+    divisions.forEach(d=>{const dt=regs.filter(r=>r.div===d.id);if(dt.length>=4&&chance(0.2)){const a=pick(dt),b=pick(dt.filter(x=>x!==a));if(a&&b)d.forbidden.push([a.team,b.team]);}});
+    // requests
+    const divById={};divisions.forEach(d=>divById[d.id]=d);
+    const playDates=d=>{const out=[];d.nights.forEach(n=>{let dt=firstPlayDate(start,n);while(dt&&dt<=end){out.push(new Date(dt));dt=addDays(dt,7);}});return out.sort((a,b)=>a-b);};
+    const winT=d=>{const s=d.starts[d.nights[0]];return {lo:pc(s[0]),hi:pc(s[s.length-1])};};
+    const midTh=d=>{const{lo,hi}=winT(d);return fc(Math.round((lo+Math.round((hi-lo)*(0.4+R()*0.3)))/5)*5);};
+    const mkReq=(r,d,used)=>{
+      const multi=d.nights.length>=2,youth=d.tag==="youth";
+      const pool=youth?["blackout","blackout","early","preferDay","timeon","avoidDay"]:["late","late","sametime","after","avoidDay","countlimit","timeon"];
+      for(let t=0;t<6;t++){let k=pick(pool);if(k==="avoidDay"&&!multi)k="preferDay";if(used.has(k))continue;
+        if(k==="blackout"){const pds=playDates(d);if(!pds.length)continue;const s=pds[ri(0,pds.length-1)];
+          if(chance(0.5)){const e=addDays(s,ri(2,6));return {kind:k,gram:"blackout:"+isoD(s)+".."+isoD(e),plain:`We're away ${fmtDate(s)} to ${fmtDate(e)}.`};}
+          return {kind:k,gram:"blackout:"+isoD(s),plain:`We can't play on ${fmtDate(s)}.`};}
+        if(k==="timeon"){const pds=playDates(d);if(!pds.length)continue;const s=pds[ri(0,pds.length-1)],th=midTh(d);
+          return youth?{kind:k,gram:"timeon:"+isoD(s)+" before "+th,plain:`On ${fmtDate(s)}, no games after ${th}.`}:{kind:k,gram:"timeon:"+isoD(s)+" after "+th,plain:`On ${fmtDate(s)}, no games before ${th}.`};}
+        if(k==="preferDay"){const n=pick(d.nights);return {kind:k,gram:"day:prefer "+n,plain:`We'd prefer ${n} games.`};}
+        if(k==="avoidDay"){const n=pick(d.nights);return {kind:k,gram:"day:avoid "+n,plain:`We can't play ${n}.`};}
+        if(k==="early")return {kind:k,gram:"time:early",plain:"We prefer early games."};
+        if(k==="late")return {kind:k,gram:"time:late",plain:"We prefer late games."};
+        if(k==="after"){const th=midTh(d);return {kind:k,gram:"time:after "+th,plain:`No games before ${th}.`};}
+        if(k==="countlimit"){const n=ri(2,4);return {kind:k,gram:"countlimit:late "+n,plain:`No more than ${n} late games all season.`};}
+        if(k==="sametime"){const cands=regs.filter(o=>o!==r&&divById[o.div]&&divById[o.div].tag===d.tag&&o.div!==d.id);const p2=cands.length?cands:regs.filter(o=>o!==r&&o.div!==d.id);if(!p2.length)continue;const o=pick(p2);return {kind:k,gram:"sametime:"+o.team,plain:`Please don't schedule us at the same time as ${o.team}.`};}
+      }
+      return null;
+    };
+    regs.forEach(r=>{const d=divById[r.div],roll=R();let cnt=roll<0.45?0:roll<0.80?1:roll<0.95?2:3;cnt=Math.min(cnt,cfg.requestCap||3);
+      const used=new Set(),grams=[];for(let i=0;i<cnt;i++){const q=mkReq(r,d,used);if(q){used.add(q.kind);grams.push(q.gram);r.plain.push(q.plain);}}
+      r.reqs=grams.length?parseReqs(grams.join("; ")):[];});
+    return {facility,divisions:divisions.map(d=>({id:d.id,name:d.name,tag:d.tag,sport:d.sport,nights:d.nights,starts:d.starts,slotLen:d.slotLen,surfaceType:d.surfaceType,cap:d.cap,games:d.games,maxMeet:d.maxMeet,minGap:0,forbidden:d.forbidden})),regs,meta:{surfBy}};
+  }
+  function renderFacility(){
+    const el=$("facBody");if(!el)return;
+    const types=surfaceTypes();
+    const wks=(FACILITY.seasonStart&&FACILITY.seasonEnd)?seasonWeeks():null;
+    const rows=FACILITY.surfaces.map(s=>
+      `<div class="surf-row" data-id="${s.id}">`
+      +`<input class="surf-in" data-surf-name value="${(s.name||"").replace(/"/g,"&quot;")}" placeholder="Surface name" aria-label="Surface name">`
+      +`<input class="surf-in surf-type-in" data-surf-type list="facTypeList" value="${(s.type||"").replace(/"/g,"&quot;")}" placeholder="Type (e.g. soccer)" aria-label="Surface type">`
+      +`<button class="tbtn danger sm" data-surf-remove type="button" aria-label="Remove surface">Remove</button></div>`).join("");
+    // surfaces whose type no longer has a surface (divisions pointing at a missing type)
+    const missing=[...new Set(DIVISIONS.map(d=>d.surfaceType).filter(t=>t&&!types.includes(t)))];
+    el.innerHTML=
+      `<div class="fac-card"><div class="fac-card-h">Season</div>`
+      +`<div class="fac-grid">`
+      +`<label class="fac-f"><span>Facility name</span><input data-fac="name" value="${(FACILITY.name||"").replace(/"/g,"&quot;")}" placeholder="e.g. Riverside Sports Center"></label>`
+      +`<label class="fac-f"><span>Season start</span><input type="date" data-fac="start" value="${FACILITY.seasonStart||""}"></label>`
+      +`<label class="fac-f"><span>Season end</span><input type="date" data-fac="end" value="${FACILITY.seasonEnd||""}"></label>`
+      +`</div>`
+      +`<label class="fac-f fac-f-wide" style="margin-top:10px"><span>Public registration page URL <span class="lbl-note">where teams sign up \u2014 the header button opens this</span></span><input data-fac="regurl" value="${(FACILITY.registrationUrl||"").replace(/"/g,"&quot;")}" placeholder="https://\u2026/register"></label>`
+      +`<div class="hint" id="facWeeks">${wks?("Season runs <b>"+wks+"</b> week"+(wks>1?"s":"")+" \u2014 the scheduler places each team\u2019s games across real dates from your start date."):"Set start and end dates to set the season length."}</div></div>`
+      +`<div class="fac-card"><div class="fac-card-h">Blackout dates <span class="muted">\u00b7 days the facility is closed \u2014 no games scheduled; the season shifts around them</span></div>`
+      +`<div class="blk-list">${(FACILITY.blackouts||[]).length?FACILITY.blackouts.map((b,i)=>{
+          const s=parseDateLocal(b.start),e=parseDateLocal(b.end||b.start);
+          const when=s?(fmtDate(s)+((e&&e>s)?" \u2013 "+fmtDate(e):"")):"(invalid date)";
+          return `<div class="blk-row"><span class="blk-when">${when}</span>${b.label?`<span class="blk-label">${esc(b.label)}</span>`:""}<button class="tbtn danger sm" data-blk-remove="${i}" type="button">Remove</button></div>`;
+        }).join(""):'<div class="hint">No blackout dates \u2014 the facility is open every operating night in the season.</div>'}</div>`
+      +`<div class="blk-add"><label class="blk-f"><span>from</span><input type="date" id="blkStart"></label><label class="blk-f"><span>to <span class="lbl-note">optional</span></span><input type="date" id="blkEnd"></label><input id="blkLabel" class="blk-lbl-in" placeholder="Label (e.g. Thanksgiving)"><button class="btn" id="blkAdd" type="button">+ Add blackout</button></div>`
+      +`<div class="hint" style="margin-top:8px">A full-week closure shifts every division one week later; a single-day closure only affects games on that weekday.</div></div>`
+      +`<div class="fac-card"><div class="fac-card-h">Operating nights <span class="muted">\u00b7 the window each night; divisions derive their start times from these</span></div>`
+      +`<div class="night-list">${FACILITY.nights.map(n=>
+          `<div class="night-row" data-day="${n.day}"><span class="night-day">${n.day}</span>`
+          +`<label class="night-f"><span>first</span><input class="night-in" data-night-first value="${(n.first||"").replace(/"/g,"&quot;")}"></label>`
+          +`<label class="night-f"><span>latest</span><input class="night-in" data-night-last value="${(n.last||"").replace(/"/g,"&quot;")}"></label>`
+          +`<button class="tbtn danger sm" data-night-remove type="button">Remove</button></div>`).join("")||'<div class="hint">No operating nights yet.</div>'}</div>`
+      +`<div class="night-add">${(()=>{const unused=DAYS.filter(d=>!FACILITY.nights.some(n=>n.day===d));
+          return unused.length?`<select id="facNewNight">${unused.map(d=>`<option value="${d}">${d}</option>`).join("")}</select> <button class="btn" id="facAddNight" type="button">+ Add night</button>`:'<span class="hint">All seven days are operating nights.</span>';})()}</div>`
+      +`<div class="hint" style="margin-top:8px">Times like <b>6:10</b> (read as evening) or <b>9:00am</b>. Divisions choose which of these nights they play and a slot length \u2014 start times follow automatically.</div></div>`
+      +`<div class="fac-card"><div class="fac-card-h">Surfaces <span class="muted">\u00b7 concurrency derives from these</span></div>`
+      +`<div class="surf-list">${rows||'<div class="hint">No surfaces yet.</div>'}</div>`
+      +`<datalist id="facTypeList">${types.map(t=>`<option value="${t}">`).join("")}</datalist>`
+      +`<button class="btn" id="facAddSurf" type="button">+ Add surface</button>`
+      +(missing.length?`<div class="opwarn" style="margin-top:10px">No surface of type <b>${missing.join(", ")}</b> \u2014 division(s) using ${missing.length>1?"these types":"this type"} can\u2019t be placed until you add one or change the division\u2019s type.</div>`:"")
+      +`<div class="hint" style="margin-top:8px">Surface <b>types</b> are what divisions choose from. Two surfaces of the same type run concurrently; different types don\u2019t compete for each other.</div></div>`
+      +`<div class="fac-foot"><span class="hint">This browser remembers your facility settings <b>and</b> the in-progress season (divisions + teams) \u2014 both reload automatically next time.</span><span class="fac-foot-btns"><button class="tbtn sm" id="facForget" type="button">Forget facility</button><button class="tbtn sm danger" id="facClearSeason" type="button">Clear saved season</button></span></div>`;
+  }
+  // delegated editing for the Facility step (parent #facBody persists across re-renders)
+  $("facBody").addEventListener("input",e=>{
+    const t=e.target;
+    if(t.dataset.fac==="name")FACILITY.name=t.value;
+    else if(t.dataset.fac==="start"){FACILITY.seasonStart=t.value;updateWeeksLabel();}
+    else if(t.dataset.fac==="end"){FACILITY.seasonEnd=t.value;updateWeeksLabel();}
+    else if(t.dataset.fac==="regurl"){FACILITY.registrationUrl=t.value;}
+    else if(t.hasAttribute("data-surf-name")){const s=surfById(t.closest(".surf-row").dataset.id);if(s)s.name=t.value;}
+    else if(t.hasAttribute("data-surf-type")){const s=surfById(t.closest(".surf-row").dataset.id);if(s)s.type=t.value;}
+    else if(t.hasAttribute("data-night-first")){const n=facNight(t.closest(".night-row").dataset.day);if(n){n.first=t.value;recomputeStarts();}}
+    else if(t.hasAttribute("data-night-last")){const n=facNight(t.closest(".night-row").dataset.day);if(n){n.last=t.value;recomputeStarts();}}
+  });
+  $("facBody").addEventListener("click",e=>{
+    if(e.target.id==="facForget"){
+      if(!confirm("Forget saved facility settings and reset to the default? Your divisions and teams are not affected."))return;
+      forgetFacility();FACILITY=defaultFacility();
+      DIVISIONS.forEach(d=>{d.nights=(d.nights||[]).filter(x=>facNight(x));});
+      recomputeStarts();renderFacility();renderDivList();persistWorkspace();return;
+    }
+    if(e.target.id==="facClearSeason"){
+      if(!confirm("Clear the saved season? This removes all divisions and team registrations from this browser. Your facility settings are kept. Save a workspace file first if you want a backup."))return;
+      DIVISIONS=[];REGS=[];expanded=new Set();activeFilter="all";lastResult=null;lastPkg=null;
+      forgetWorkspace();recomputeStarts();render();renderFacility();return;
+    }
+    if(e.target.id==="facAddSurf"){
+      FACILITY.surfaces.push({id:"surf_"+Math.random().toString(36).slice(2,8),name:"Surface "+(FACILITY.surfaces.length+1),type:surfaceTypes()[0]||"soccer"});
+      renderFacility();return;
+    }
+    if(e.target.id==="blkAdd"){
+      const s=$("blkStart").value,en=$("blkEnd").value,lb=$("blkLabel").value.trim();
+      if(!s){$("blkStart").focus();return;}
+      const end=(en&&en>=s)?en:s;
+      FACILITY.blackouts=FACILITY.blackouts||[];
+      FACILITY.blackouts.push({start:s,end:end,label:lb});
+      FACILITY.blackouts.sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+      renderFacility();updateWeeksLabel();return;
+    }
+    const rmB=e.target.closest("[data-blk-remove]");
+    if(rmB){FACILITY.blackouts.splice(+rmB.dataset.blkRemove,1);renderFacility();updateWeeksLabel();return;}
+    if(e.target.id==="facAddNight"){const day=$("facNewNight").value;
+      if(day&&!facNight(day)){FACILITY.nights.push({day,first:"6:00pm",last:"9:00pm"});FACILITY.nights.sort((a,b)=>DAYS.indexOf(a.day)-DAYS.indexOf(b.day));recomputeStarts();renderFacility();}return;}
+    const rmN=e.target.closest("[data-night-remove]");
+    if(rmN){const day=rmN.closest(".night-row").dataset.day;
+      FACILITY.nights=FACILITY.nights.filter(n=>n.day!==day);
+      DIVISIONS.forEach(d=>{d.nights=(d.nights||[]).filter(x=>x!==day);});
+      recomputeStarts();renderFacility();renderDivList();return;}
+    const rm=e.target.closest("[data-surf-remove]");
+    if(rm){FACILITY.surfaces=FACILITY.surfaces.filter(s=>s.id!==rm.closest(".surf-row").dataset.id);renderFacility();renderDivList();}
+  });
+  $("facBody").addEventListener("change",e=>{if(e.target.hasAttribute("data-surf-type"))renderFacility();});
+  ["input","click","change"].forEach(ev=>$("facBody").addEventListener(ev,e=>{if(e.target&&e.target.id==="facForget"){return;}persistFacility();persistWorkspace();}));  // save facility default + working season after any facility edit
+  function surfById(id){return FACILITY.surfaces.find(s=>s.id===id);}
+  function updateWeeksLabel(){const l=$("facWeeks");if(!l)return;const w=(FACILITY.seasonStart&&FACILITY.seasonEnd)?seasonWeeks():null;
+    l.innerHTML=w?("Season runs <b>"+w+"</b> week"+(w>1?"s":"")+" \u2014 games map to real dates from your start date."):"Set start and end dates to set the season length.";}
+  function renderDivList(){
+    const el=$("divList");if(!el)return;
+    el.innerHTML=DIVISIONS.length?DIVISIONS.map(d=>{
+      const nights=(d.nights||[]).join(", ")||"no nights";
+      const fb=(d.forbidden&&d.forbidden.length)?` \u00b7 ${d.forbidden.length} forbidden pair${d.forbidden.length>1?"s":""}`:"";
+      return `<div class="div-def"><div class="dd-name" data-divedit="${d.id}">${d.name}</div>`
+        +`<div class="dd-meta" data-divedit="${d.id}">${d.surfaceType||"\u2014"} \u00b7 ${nights} \u00b7 ${d.games} games/team \u00b7 cap ${d.cap}${fb}</div>`
+        +`<button class="dd-clone" data-divclone="${d.id}" type="button" title="Create a new division with this setup">Clone</button></div>`;
+    }).join(""):'<div class="hint">No divisions yet \u2014 use \u201cNew division\u201d to add one.</div>';
+  }
+  document.getElementById("stepper").addEventListener("click",e=>{const b=e.target.closest("button[data-step]");if(b)showStep(b.dataset.step);});
+  $("divNewBtn2").onclick=()=>openDivForm();
+  $("divList").addEventListener("click",e=>{
+    const cl=e.target.closest("[data-divclone]");if(cl){openDivForm(null,cl.dataset.divclone);return;}
+    const c=e.target.closest("[data-divedit]");if(c)openDivForm(c.dataset.divedit);});
+  $("schedRunBtn").onclick=()=>openModal();
+
+  function act(a,id){
+    const r=REGS.find(x=>x.id===id);if(!r)return;
+    const div=DIVISIONS.find(d=>d.id===r.div);
+    if(a==="move"||a==="swap"){if(!canRestructure(r))return;openOp(a,id);return;}
+    if(a==="archive"){if(!canRestructure(r))return;r.prevState=r.state;r.archived=true;render();return;}
+    if(a==="restore"){r.archived=false;render();return;}
+    if(a==="revoke"){r.state="pending";r.fixtures=0;render();return;}  // revoking releases the schedule lock so the team can be archived/moved
+    if(a==="approve"&&count(div.id,"approved")>=div.cap){r.state="waitlisted";render();return;}
+    r.state={approve:"approved",waitlist:"waitlisted",decline:"declined",revoke:"pending",restore:"pending"}[a]||r.state;
+    render();
+  }
+  $("divisions").addEventListener("click",e=>{
+    const ab=e.target.closest("[data-act]");if(ab){act(ab.dataset.act,ab.dataset.id);return;}
+    const de=e.target.closest("[data-divedit]");if(de){openDivForm(de.dataset.divedit);return;}
+    const tg=e.target.closest("[data-toggle]");if(tg){const id=tg.dataset.toggle;expanded.has(id)?expanded.delete(id):expanded.add(id);renderDivisions();}
+  });
+  $("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;
+    activeFilter=b.dataset.f;$("chips").querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));renderDivisions();});
+  $("search").addEventListener("input",e=>{searchTerm=e.target.value.toLowerCase().trim();renderDivisions();});
+  $("expandAll").onclick=()=>{DIVISIONS.filter(passFilter).forEach(d=>expanded.add(d.id));renderDivisions();};
+  $("collapseAll").onclick=()=>{expanded.clear();renderDivisions();};
+  function seasonPackage(divIds){
+    const set=divIds?new Set(divIds):null;
+    const divs=DIVISIONS.filter(d=>!set||set.has(d.id));
+    const approved=REGS.filter(r=>r.state==="approved"&&!r.archived);
+    // cross-team "not same time" links -> shared couple ids (symmetric, may cross divisions)
+    const coupleMap={};
+    const regByName={};approved.forEach(r=>{regByName[normN(r.team)]=r;});
+    approved.forEach(r=>{(r.reqs||[]).forEach(q=>{if(q.type==="sametime"&&q.team){
+      const other=regByName[normN(q.team)];
+      if(other&&other.id!==r.id){const cid="cpl_"+[r.id,other.id].sort().join("_");
+        (coupleMap[r.id]=coupleMap[r.id]||new Set()).add(cid);
+        (coupleMap[other.id]=coupleMap[other.id]||new Set()).add(cid);}
+    }});});
+    const nameById={};REGS.forEach(r=>nameById[r.id]=r.team);
+    // the engine ranks slots by early/late band; translate a team's time window (lo/hi) into that band,
+    // disambiguating bare request times against the division's actual slot window (so "9:10" in an
+    // evening division reads as 9:10pm, not morning)
+    function bandForWindow(lo,hi,slotMins){
+      if(!slotMins.length)return null;
+      const earliest=Math.min.apply(null,slotMins),latest=Math.max.apply(null,slotMins),mid=(earliest+latest)/2;
+      const snap=t=>{if(!t)return null;const base=toMin(t);
+        const cands=[base,base+720,base-720].filter(x=>x>=0);
+        let best=cands[0],bd=Infinity;cands.forEach(c=>{const d=c<earliest?earliest-c:(c>latest?c-latest:0);if(d<bd){bd=d;best=c;}});return best;};
+      const loM=snap(lo),hiM=snap(hi);
+      if(loM!=null&&loM>=mid)return "late";
+      if(hiM!=null&&hiM<=mid)return "early";
+      if(loM!=null&&loM>=19*60)return "late";
+      if(hiM!=null&&hiM<=12*60)return "early";
+      return null;
+    }
+    const reqForEngine=(q,slotMins)=>{
+      if(q.type!=="time"||q.band)return q;
+      const band=bandForWindow(q.lo,q.hi,slotMins||[]);
+      return band?Object.assign({},q,{band}):q;
+    };
+    // team blackouts -> blacked (week,night) cells + fully-blacked weeks, on the real (blackout-aware) calendar
+    const W=seasonWeeks();
+    function teamBlackout(nights,reqs){
+      const ranges=[];(reqs||[]).forEach(q=>{if(q.type==="blackout"&&q.ranges)q.ranges.forEach(r=>{const s=parseDateLocal(r.start),e=parseDateLocal(r.end||r.start);if(s&&e)ranges.push({s,e:e<s?s:e});});});
+      if(!ranges.length||!(nights||[]).length)return {cells:[],weeks:[]};
+      const cells=[],weeks=[];
+      for(let w=0;w<W;w++){
+        let all=true,any=false;
+        nights.forEach(night=>{const d=gameDate(w,night);const bl=d&&ranges.some(r=>d>=r.s&&d<=r.e);if(bl){cells.push([w,night]);any=true;}else all=false;});
+        if(any&&all)weeks.push(w);
+      }
+      return {cells,weeks};
+    }
+    // date-pinned time requests -> per-cell {band,lo,hi} using the real calendar + division band
+    function teamPinned(nights,reqs,slotMins){
+      const pins=(reqs||[]).filter(q=>q.type==="timeon"&&q.date);
+      if(!pins.length||!(nights||[]).length)return [];
+      const out=[];
+      pins.forEach(q=>{const s=parseDateLocal(q.date),e=parseDateLocal(q.dateEnd||q.date);if(!s||!e)return;
+        const band=q.band||bandForWindow(q.lo,q.hi,slotMins||[]);
+        for(let w=0;w<W;w++)nights.forEach(night=>{const d=gameDate(w,night);if(d&&d>=s&&d<=e)out.push({w,night,band:band||undefined,lo:q.lo||undefined,hi:q.hi||undefined});});
+      });
+      return out;
+    }
+    return {
+      season:$("season").value,
+      exportedAt:new Date().toISOString(),
+      schemaVersion:2,
+      facility:{name:FACILITY.name,seasonStart:FACILITY.seasonStart,seasonEnd:FACILITY.seasonEnd,surfaces:FACILITY.surfaces.map(s=>({id:s.id,name:s.name,type:s.type}))},
+      seasonStart:FACILITY.seasonStart,seasonEnd:FACILITY.seasonEnd,
+      divisions:divs.map(d=>{
+        const slotMins=[];(d.nights||[]).forEach(n=>(d.starts[n]||[]).forEach(t=>slotMins.push(toMin(t))));
+        return {
+        id:d.id,name:d.name,nights:d.nights,starts:d.starts,
+        cap:d.cap,games:d.games,maxMeet:d.maxMeet,
+        surfaceType:d.surfaceType||surfaceTypes()[0],
+        minGap:d.minGap||0,
+        forbidden:(d.forbidden||[]).map(pair=>pair.map(id=>nameById[id]||id)),
+        schedulable:divStatus(d).cls==="go",
+        teams:approved.filter(r=>r.div===d.id).map(r=>{const bl=teamBlackout(d.nights,r.reqs);return {id:r.id,name:r.team,divisionId:d.id,requests:(r.reqs||[]).map(q=>reqForEngine(q,slotMins)),blackCells:bl.cells,blackWeeks:bl.weeks,cellTime:teamPinned(d.nights,r.reqs,slotMins),couples:[...(coupleMap[r.id]||[])]};})
+        };
+      })
+    };
+  }
+  function downloadHandoff(divIds){
+    const pkg=seasonPackage(divIds);
+    const blob=new Blob([JSON.stringify(pkg,null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="scheduling-package.json";a.click();
+  }
+  $("exportBtn").onclick=()=>downloadHandoff();
+
+  // ---- Schedule season: pre-flight readiness gate with per-division selection ----
+  const overlay=$("overlay");
+  let selected=new Set(),lastScheduled=null;
+  const readyDivs=()=>DIVISIONS.filter(d=>divStatus(d).cls==="go");
+
+  function buildPreflight(){
+    const ready=readyDivs(),notReady=DIVISIONS.filter(d=>divStatus(d).cls!=="go");
+    selected=new Set(ready.map(d=>d.id));   // default: all ready selected
+    const pending=REGS.filter(r=>r.state==="pending").length,waitlist=REGS.filter(r=>r.state==="waitlisted").length;
+    let html=`<div class="pf-head" id="pfHead"></div>`;
+    if(ready.length)html+=`<div class="pf-sec"><h3>Choose divisions to schedule <button class="pf-allnone" id="pfAll" type="button">Select none</button></h3>`
+      +ready.map(d=>`<label class="pf-row pick"><input type="checkbox" class="pf-ck" data-div="${d.id}" checked><span class="pf-dot go"></span><span>${d.name}</span><span class="rs">${stats(d).ap} teams</span></label>`).join("")+`</div>`;
+    if(notReady.length)html+=`<div class="pf-sec"><h3>Not ready \u2014 unavailable</h3>`+notReady.map(d=>{
+      const st=divStatus(d);return `<div class="pf-row"><span class="pf-dot ${st.cls}"></span><span>${d.name}</span><span class="rs">${st.label}</span></div>`;}).join("")+`</div>`;
+    const notes=[];
+    if(pending)notes.push(`${pending} pending team${pending>1?"s":""} are not approved and won\u2019t be included.`);
+    if(waitlist)notes.push(`${waitlist} waitlisted team${waitlist>1?"s":""} stay held.`);
+    notes.push("Unselected ready divisions stay open \u2014 you can schedule them in a later run.");
+    html+=`<div class="pf-note">${notes.join("<br>")}</div>`;
+    $("preflight").innerHTML=html;
+    updateSchedSummary();
+  }
+  function updateSchedSummary(){
+    const ready=readyDivs(),head=$("pfHead");
+    const chosen=ready.filter(d=>selected.has(d.id)),teams=chosen.reduce((n,d)=>n+stats(d).ap,0);
+    const odd=chosen.filter(d=>stats(d).ap%2===1).length;
+    if(head){
+      if(!ready.length){head.className="pf-head warn";head.innerHTML="No divisions are ready yet. Approve teams up to each division\u2019s floor before scheduling.";}
+      else if(!selected.size){head.className="pf-head warn";head.innerHTML="No divisions selected. Pick at least one to schedule.";}
+      else{head.className="pf-head";head.innerHTML=`Scheduling <b>${chosen.length}</b> of ${ready.length} ready division${ready.length>1?"s":""} \u00b7 <b>${teams}</b> approved teams.`+(odd?` <span style="color:#7a4e15">(${odd} with an odd count \u2192 byes)</span>`:"");}
+    }
+    const all=$("pfAll");if(all)all.textContent=(ready.length&&selected.size===ready.length)?"Select none":"Select all";
+    $("mStart").disabled=!selected.size;
+    $("mStart").textContent=selected.size?`Start scheduling (${selected.size})`:"Start scheduling";
+  }
+  function openModal(){buildPreflight();overlay.hidden=false;}
+  function closeModal(){overlay.hidden=true;}
+  $("scheduleBtn").onclick=openModal;
+  $("mClose").onclick=closeModal;$("mCancel").onclick=closeModal;
+  overlay.addEventListener("click",e=>{if(e.target===overlay)closeModal();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!overlay.hidden)closeModal();});
+  $("preflight").addEventListener("change",e=>{const ck=e.target.closest(".pf-ck");if(!ck)return;
+    ck.checked?selected.add(ck.dataset.div):selected.delete(ck.dataset.div);updateSchedSummary();});
+  $("preflight").addEventListener("click",e=>{if(!e.target.closest("#pfAll"))return;
+    const ready=readyDivs();
+    if(selected.size===ready.length)selected.clear();else ready.forEach(d=>selected.add(d.id));
+    $("preflight").querySelectorAll(".pf-ck").forEach(ck=>ck.checked=selected.has(ck.dataset.div));updateSchedSummary();});
+  $("mStart").onclick=()=>{
+    const chosen=readyDivs().filter(d=>selected.has(d.id));
+    if(!chosen.length)return;
+    lastScheduled=chosen.map(d=>d.id);
+    closeModal();
+    runSchedule(lastScheduled);
+  };
+  // ---- in-browser scheduling: build package, run the embedded engine, render analysis into the Analyze step ----
+  let lastResult=null,lastPkg=null;
+  function runSchedule(divIds){
+    const pkg=seasonPackage(divIds);lastPkg=pkg;
+    let R;
+    try{R=window.Scheduler.runScheduler(pkg,{weeks:seasonWeeks()});}
+    catch(e){lastResult=null;$("analyzeBody").innerHTML='<div class="opwarn">Scheduling failed: '+esc(e&&e.message||String(e))+'</div>';showStep("analyze");return;}
+    let uc=0;R.schedule.forEach(wk=>wk.unplaced.forEach(g=>{g._uid="u"+(uc++);g._setAside=false;}));
+    lastResult=R;renderAnalyze(R);showStep("analyze");
+  }
+  function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+  function reqLabel(req){
+    if(req.label)return req.label;
+    if(req.type==="day")return (req.mode==="avoid"?"No games ":"Prefer ")+(req.days||[]).join("/");
+    if(req.type==="time")return req.band==="late"?"Prefer late":"Prefer early";
+    return req.type||"request";
+  }
+  function reqMet(req,p){
+    const P=window.Scheduler.parseTime;
+    if(req.type==="day"&&req.mode==="avoid")return !(req.days||[]).includes(p.day);
+    if(req.type==="day"&&req.mode==="prefer")return (req.days||[]).includes(p.day);
+    if(req.type==="time"&&req.band==="late")return P(p.time)>=19*60;
+    if(req.type==="time"&&req.band==="early")return P(p.time)<12*60;
+    return true;
+  }
+  function scheduleBlocks(R){
+    let h="";
+    const endD=seasonEndDate();
+    R.schedule.forEach((wk,w)=>{
+      if(!wk.placed.length)return;
+      const nights=[...new Set(wk.placed.map(p=>p.day))];
+      const dates=nights.map(n=>gameDate(w,n)).filter(Boolean);
+      let span="";
+      if(dates.length){const mn=new Date(Math.min.apply(null,dates)),mx=new Date(Math.max.apply(null,dates));
+        span=' <span class="wk-dates">'+esc(fmtDate(mn)+(mx-mn?" \u2013 "+fmtDate(mx):""))+'</span>';}
+      h+='<div class="wk-blk"><div class="wk-h">Week '+(w+1)+span+'</div>';
+      nights.forEach(night=>{
+        const rows=wk.placed.filter(p=>p.day===night).sort((a,b)=>window.Scheduler.parseTime(a.time)-window.Scheduler.parseTime(b.time)||String(a.surface).localeCompare(String(b.surface)));
+        const gd=gameDate(w,night),past=gd&&endD&&gd>endD;
+        const dlabel=gd?esc(fmtDate(gd)):esc(night);
+        h+='<div class="night-h">'+dlabel+' \u00b7 '+rows.length+' games'+(past?' <span class="past-end">past season end</span>':'')+'</div><table class="sched-tbl">';
+        rows.forEach(p=>{h+='<tr><td class="ti">'+esc(p.time)+'</td><td class="su">'+esc(p.surface)+'</td><td><button class="tlink" data-team="'+esc(p.home)+'" type="button">'+esc(p.home)+'</button> <span class="vs">v</span> <button class="tlink" data-team="'+esc(p.visitor)+'" type="button">'+esc(p.visitor)+'</button></td><td class="dv">'+esc(p.div)+'</td></tr>';});
+        h+='</table>';
+      });
+      h+='</div>';
+    });
+    return h;
+  }
+  // ---- resolving unplaced games: open-slot search + manual placement / set-aside ----
+  function avoidsFor(D,team){const t=(D.teams||[]).find(x=>x.name===team);const s=new Set();
+    if(t)(t.requests||[]).forEach(q=>{if(q.type==="day"&&q.mode==="avoid")(q.days||[]).forEach(d=>s.add(d));});return s;}
+  function openSlots(R,g){
+    const D=R.pkg.divisions.find(d=>d.name===g.div);if(!D)return [];
+    const ty=g.type,surfs=(R.surfacesByType[ty]||[]);
+    const avoid=new Set([...avoidsFor(D,g.a),...avoidsFor(D,g.b)]);   // respect hard "never on this day" requests
+    const out=[];
+    for(let w=0;w<R.W;w++){
+      const wkPlaced=R.schedule[w].placed;
+      (D.nights||[]).forEach(night=>{
+        if(avoid.has(night))return;
+        (D.starts[night]||[]).forEach(time=>{
+          const teamBusy=wkPlaced.some(p=>p.day===night&&p.time===time&&(p.a===g.a||p.b===g.a||p.a===g.b||p.b===g.b));
+          if(teamBusy)return;                                          // a team can't play two games in one slot
+          surfs.forEach(s=>{
+            const taken=wkPlaced.some(p=>p.day===night&&p.time===time&&(p.surfaceId===s.id||p.surface===s.name));
+            if(!taken)out.push({w,night,time,surfaceId:s.id,surfaceName:s.name}); // surface must be free
+          });
+        });
+      });
+    }
+    return out;
+  }
+  function findUnplaced(uid){for(const wk of lastResult.schedule){const x=wk.unplaced.find(y=>y._uid===uid);if(x)return{wk,g:x};}return null;}
+  function applyPlacement(uid,enc){
+    const parts=enc.split("|");if(parts.length<5)return;
+    const w=+parts[0],night=parts[1],time=parts[2],surfaceId=parts[3],surfaceName=parts.slice(4).join("|");
+    let g=null;for(const wk of lastResult.schedule){const i=wk.unplaced.findIndex(x=>x._uid===uid);if(i>=0){g=wk.unplaced.splice(i,1)[0];break;}}
+    if(!g)return;
+    const home=Math.random()<0.5?g.a:g.b,visitor=home===g.a?g.b:g.a;
+    lastResult.schedule[w].placed.push(Object.assign({},g,{day:night,time,surface:surfaceName,surfaceId,home,visitor}));
+    renderAnalyze(lastResult);
+  }
+  function setAside(uid,on){const f=findUnplaced(uid);if(f){f.g._setAside=on;renderAnalyze(lastResult);}}
+  function undecidedCount(R){return R.schedule.reduce((n,wk)=>n+wk.unplaced.filter(g=>!g._setAside).length,0);}
+  function renderAnalyze(R){
+    const el=$("analyzeBody");if(!el)return;
+    if(!R){el.innerHTML='<div class="hint">Run a schedule to see analysis here.</div>';return;}
+    const allPlaced=R.schedule.flatMap(wk=>wk.placed);
+    const tot=allPlaced.length;
+    const unp=R.schedule.reduce((n,wk)=>n+wk.unplaced.length,0);
+    const teams={};R.pkg.divisions.forEach(d=>d.teams.forEach(t=>teams[t.name]={div:d.name,reqs:t.requests||[]}));
+    const nT=Object.keys(teams).length;
+    // request fulfillment
+    let reqRows="",anyReq=false;
+    Object.keys(teams).sort((a,b)=>teams[a].div.localeCompare(teams[b].div)||a.localeCompare(b)).forEach(t=>{
+      const reqs=teams[t].reqs;if(!reqs.length)return;anyReq=true;
+      const gs=allPlaced.filter(p=>p.a===t||p.b===t);
+      reqs.forEach(req=>{
+        const met=gs.filter(p=>reqMet(req,p)).length,pct=gs.length?Math.round(met/gs.length*100):0;
+        const cls=pct>=75?"good":(pct>=50?"mid":"low");
+        reqRows+='<tr><td class="dv2">'+esc(teams[t].div)+'</td><td><button class="tlink" data-team="'+esc(t)+'" type="button">'+esc(t)+'</button></td><td>'+esc(reqLabel(req))+'</td><td class="num">'+met+'/'+gs.length+'</td><td class="num"><span class="pct '+cls+'">'+pct+'%</span></td></tr>';
+      });
+    });
+    // session usage per (night, type)
+    const grid=R.gridNT||{},sbt=R.surfacesByType||{},W=R.W||1;
+    let useRows="";
+    Object.keys(grid).forEach(night=>Object.keys(grid[night]).forEach(ty=>{
+      const slots=grid[night][ty].length,surfs=(sbt[ty]||[]).length,cap=surfs*slots*W;
+      const placed=allPlaced.filter(p=>p.day===night&&p.type===ty).length,pct=cap?Math.round(placed/cap*100):0;
+      const cls=pct>=80?"low":(pct>=40?"mid":"good"); // high utilization shown amber/red (tight), low = green (room)
+      useRows+='<tr><td>'+esc(night)+'</td><td class="dv2">'+esc(ty)+'</td><td class="num">'+surfs+'</td><td class="num">'+placed+'</td><td class="num">'+cap+'</td><td class="num"><span class="pct '+cls+'">'+pct+'%</span></td></tr>';
+    }));
+    const surfList=R.pkg.facility?R.pkg.facility.surfaces.map(s=>s.name+" ("+s.type+")").join(", "):"";
+    // unresolved games: every unplaced game must be placed or set aside before publishing
+    const unplaced=[];R.schedule.forEach((wk,w)=>wk.unplaced.forEach(g=>unplaced.push({g,w})));
+    const undecided=unplaced.filter(u=>!u.g._setAside).length,aside=unplaced.length-undecided,gate=undecided>0;
+    let upHtml="";
+    if(unplaced.length){
+      upHtml='<div class="an-sec"><div class="an-h">Unresolved games <span class="muted">\u00b7 place each in an open slot or set it aside before exporting</span></div>';
+      unplaced.forEach(({g})=>{
+        if(g._setAside){
+          upHtml+='<div class="uprow aside"><div class="upmatch"><b>'+esc(g.div)+'</b> \u00b7 '+esc(g.a)+' v '+esc(g.b)+'</div>'
+            +'<div class="upact"><span class="aside-tag">Set aside \u2014 bye / makeup</span><button class="btn sm" data-unaside="'+g._uid+'" type="button">Undo</button></div></div>';
+          return;
+        }
+        const slots=openSlots(R,g);
+        upHtml+='<div class="uprow"><div class="upmatch"><b>'+esc(g.div)+'</b> \u00b7 '+esc(g.a)+' v '+esc(g.b)+' <span class="muted">couldn\u2019t auto-place</span></div><div class="upact">';
+        if(slots.length){
+          upHtml+='<select class="upslot" data-slot-for="'+g._uid+'"><option value="">Choose an open slot\u2026</option>'
+            +slots.map(s=>{const v=s.w+"|"+s.night+"|"+s.time+"|"+s.surfaceId+"|"+s.surfaceName;return '<option value="'+esc(v)+'">Wk'+(s.w+1)+' \u00b7 '+esc(s.night)+' \u00b7 '+esc(s.time)+' \u00b7 '+esc(s.surfaceName)+'</option>';}).join("")
+            +'</select><button class="btn sm primary" data-place="'+g._uid+'" type="button">Place</button> ';
+        } else {
+          upHtml+='<span class="muted">No open slot fits both teams. </span>';
+        }
+        upHtml+='<button class="btn sm" data-aside="'+g._uid+'" type="button">Set aside</button></div></div>';
+      });
+      upHtml+='</div>';
+    }
+    const banner=gate?'<div class="gate-banner">\u26a0\ufe0f <b>'+undecided+'</b> game'+(undecided>1?'s':'')+' couldn\u2019t be auto-placed. Place each in an open slot or set it aside \u2014 exports stay locked until then.</div>':"";
+    const exb=gate
+      ?'<div class="exports"><button class="btn" disabled>Scheduling package (JSON)</button><button class="btn" disabled>Games CSV</button><button class="btn" disabled>Placed schedule JSON</button><span class="exnote">Resolve the games above to unlock exports.</span></div>'
+      :'<div class="exports"><button class="btn" data-export="json" type="button">Scheduling package (JSON)</button><button class="btn" data-export="csv" type="button">Games CSV</button><button class="btn" data-export="placed" type="button">Placed schedule JSON</button></div>';
+    const unpLabel=undecided?('<span class="opwarn-inline">'+undecided+' to resolve</span>'+(aside?' \u00b7 '+aside+' set aside':'')):(aside?(aside+' set aside \u00b7 rest placed'):'all placed');
+    el.innerHTML=
+      banner
+      +'<div class="sched-sum"><b>'+R.pkg.divisions.length+'</b> divisions \u00b7 <b>'+nT+'</b> teams \u00b7 <b>'+tot+'</b> games placed \u00b7 '+unpLabel
+      +'<div class="hint">Surfaces: '+esc(surfList)+'</div></div>'
+      +exb
+      +upHtml
+      +'<div class="an-sec"><div class="an-h">Request fulfillment</div>'
+      +(anyReq?'<table class="an-tbl"><thead><tr><th>Division</th><th>Team</th><th>Request</th><th>Met</th><th>%</th></tr></thead><tbody>'+reqRows+'</tbody></table>':'<div class="hint">No team requests to evaluate.</div>')
+      +'</div>'
+      +'<div class="an-sec"><div class="an-h">Session usage <span class="muted">\u00b7 games vs capacity per night &amp; surface type</span></div>'
+      +'<table class="an-tbl"><thead><tr><th>Night</th><th>Type</th><th>Surfaces</th><th>Games</th><th>Capacity</th><th>Used</th></tr></thead><tbody>'+useRows+'</tbody></table></div>'
+      +'<div class="an-sec"><div class="an-h">Schedule</div>'+scheduleBlocks(R)+'</div>';
+  }
+  function gamesCsv(R){
+    const rows=[["Week","Date","Night","Time","Surface","Type","Division","Home","Visitor"]];
+    R.schedule.forEach((wk,w)=>wk.placed.forEach(p=>rows.push([w+1,fmtGameDate(w,p.day),p.day,p.time,p.surface,p.type,p.div,p.home,p.visitor])));
+    return rows.map(r=>r.map(c=>{c=String(c==null?"":c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(",")).join("\n");
+  }
+  $("analyzeBody").addEventListener("click",e=>{
+    if(!lastResult)return;
+    const tl=e.target.closest("[data-team]");if(tl){openTeamProfile(tl.dataset.team);return;}
+    const pl=e.target.closest("[data-place]");
+    if(pl){const uid=pl.dataset.place,sel=$("analyzeBody").querySelector('[data-slot-for="'+uid+'"]');
+      if(sel&&sel.value)applyPlacement(uid,sel.value);else if(sel){sel.classList.add("needsel");sel.focus();}return;}
+    const as=e.target.closest("[data-aside]");if(as){setAside(as.dataset.aside,true);return;}
+    const un=e.target.closest("[data-unaside]");if(un){setAside(un.dataset.unaside,false);return;}
+    const b=e.target.closest("[data-export]");if(!b)return;
+    if(undecidedCount(lastResult)>0)return;                       // exports stay locked until every game is resolved
+    if(b.dataset.export==="json")dl("scheduling-package.json",JSON.stringify(lastPkg,null,2),"application/json");
+    else if(b.dataset.export==="placed")dl("placed-schedule.json",JSON.stringify({schedule:lastResult.schedule},null,2),"application/json");
+    else if(b.dataset.export==="csv")dl("schedule.csv",gamesCsv(lastResult),"text/csv");
+  });
+  function dl(name,text,mime){const b=new Blob([text],{type:mime||"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();}
+
+  // ---- per-team profile: registration + requests + that team's placed games ----
+  function reqIsActionable(q){
+    if(q.type==="day"&&(q.mode==="avoid"||q.mode==="prefer"))return true;
+    if(q.type==="time"&&(q.lo||q.hi||q.band))return true;   // becomes an early/late band
+    return false;                                            // blackout / spacing / relational / free-text: informational only
+  }
+  function openTeamProfile(name){
+    const r=REGS.find(x=>x.team===name);
+    $("tpTitle").textContent=name;
+    let h="";
+    if(r){
+      const div=DIVISIONS.find(d=>d.id===r.div);
+      h+='<div class="tp-meta">'
+        +'<div><span class="tp-k">Division</span>'+esc(div?div.name:"\u2014")+'</div>'
+        +'<div><span class="tp-k">Status</span>'+esc(r.state)+(r.archived?" \u00b7 archived":"")+'</div>'
+        +'<div><span class="tp-k">Captain</span>'+esc(r.captain||r.cap||"\u2014")+'</div>'
+        +'<div><span class="tp-k">Email</span>'+esc(r.email||"\u2014")+'</div>'
+        +(r.phone?'<div><span class="tp-k">Phone</span>'+esc(r.phone)+'</div>':'')
+        +(r.priorTeam?'<div><span class="tp-k">Prior</span>'+esc(r.priorTeam)+(r.priorDivision?" ("+esc(r.priorDivision)+")":"")+'</div>':'')
+        +'</div>';
+      h+='<div class="an-h" style="margin-top:16px">Requests</div>';
+      if(r.reqs&&r.reqs.length){
+        h+='<div class="tp-reqs">'+r.reqs.map(q=>{const act=reqIsActionable(q);
+          return '<div class="tp-req"><span class="rq '+(q.flag||"ok")+'">'+esc(q.label||reqLabel(q))+'</span><span class="tp-act '+(act?"yes":"no")+'">'+(act?"honored by scheduler":"note only")+'</span></div>';
+        }).join("")+'</div>';
+      } else h+='<div class="hint">No requests on file.</div>';
+    } else h+='<div class="hint">No registration found for this team.</div>';
+    h+='<div class="an-h" style="margin-top:16px">Schedule</div>';
+    if(lastResult){
+      const P=window.Scheduler.parseTime,games=[];
+      lastResult.schedule.forEach((wk,w)=>wk.placed.forEach(p=>{if(p.a===name||p.b===name)games.push({w,p});}));
+      if(games.length){
+        games.sort((x,y)=>x.w-y.w||P(x.p.time)-P(y.p.time));
+        h+='<table class="an-tbl"><thead><tr><th>Wk</th><th>Date</th><th>Night</th><th>Time</th><th>Surface</th><th>Opponent</th><th>H/A</th></tr></thead><tbody>'
+          +games.map(({w,p})=>{const opp=p.a===name?p.b:p.a,ha=p.home===name?"Home":"Away";
+            return '<tr><td class="num">'+(w+1)+'</td><td>'+esc(fmtGameDate(w,p.day))+'</td><td>'+esc(p.day)+'</td><td>'+esc(p.time)+'</td><td>'+esc(p.surface)+'</td><td>'+esc(opp)+'</td><td class="dv2">'+ha+'</td></tr>';}).join("")
+          +'</tbody></table>';
+        const un=[];lastResult.schedule.forEach(wk=>wk.unplaced.forEach(g=>{if(g.a===name||g.b===name)un.push(g);}));
+        if(un.length)h+='<div class="hint">'+un.length+' game'+(un.length>1?"s":"")+' still unplaced for this team (resolve them in Analyze).</div>';
+      } else h+='<div class="hint">No placed games yet for this team.</div>';
+    } else h+='<div class="hint">Run a schedule to see this team\u2019s games.</div>';
+    $("tpBody").innerHTML=h;$("tpOverlay").hidden=false;
+  }
+  $("tpClose").onclick=()=>{$("tpOverlay").hidden=true;};
+  $("tpOverlay").addEventListener("click",e=>{if(e.target===$("tpOverlay"))$("tpOverlay").hidden=true;});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("tpOverlay").hidden)$("tpOverlay").hidden=true;});
+
+  // ---- teams operations: move / swap / new season ----
+  const opOverlay=$("opOverlay");
+  let pendingOp=null; // {type, regId, ack}
+  function openOp(type,regId){pendingOp={type,regId,ack:false};buildOp();opOverlay.hidden=false;}
+  function closeOp(){opOverlay.hidden=true;pendingOp=null;}
+  function buildOp(){
+    const t=pendingOp.type;$("opConfirm").textContent="Confirm";
+    if(t==="move"){
+      const r=REGS.find(x=>x.id===pendingOp.regId);$("opTitle").textContent="Move "+r.team;
+      const dests=DIVISIONS.filter(d=>d.id!==r.div);
+      $("opBody").innerHTML=`<p class="opnote">Same registration (<b>${r.id}</b>) moves to a new division. Approved status carries across; requests are re-checked against the destination.</p>`
+        +(dests.length?`<div class="oplist">`+dests.map(d=>{const s=stats(d),full=s.ap>=d.cap;
+          return `<label class="oprow"><input type="radio" name="opsel" value="${d.id}"><span class="opname">${d.name}</span><span class="rs">${s.ap}/${d.cap} approved \u00b7 ${d.nights.join("/")}${full?' \u00b7 <span class="full">full</span>':''}</span></label>`;}).join("")+`</div>`
+          :`<p class="opwarn">No other divisions to move to.</p>`);
+    }else if(t==="swap"){
+      const r=REGS.find(x=>x.id===pendingOp.regId);$("opTitle").textContent="Swap "+r.team;
+      const elig=REGS.filter(o=>o.id!==r.id&&!o.archived&&o.fixtures===0&&o.div!==r.div);
+      $("opBody").innerHTML=`<p class="opnote">Exchange divisions with another unscheduled team. Both keep their registration and state; requests are re-checked for both.</p>`
+        +(elig.length?`<div class="oplist">`+elig.map(o=>`<label class="oprow"><input type="radio" name="opsel" value="${o.id}"><span class="opname">${o.team}</span><span class="rs">${divById(o.div).name} \u00b7 ${o.state}</span></label>`).join("")+`</div>`
+          :`<p class="opwarn">No eligible teams — a swap needs another unscheduled team in a different division.</p>`);
+    }else if(t==="newseason"){
+      $("opTitle").textContent="New season";
+      $("opBody").innerHTML=`<div class="opfield"><label>Season name</label><input id="opSeasonName" type="text" placeholder="e.g. Spring 2027"></div>`
+        +`<p class="opnote">Duplicate division <b>definitions</b> into the new season — names, caps, nights, and slots. <b>No teams carry over</b>; each division starts empty for registration.</p>`
+        +`<div class="oplist">`+DIVISIONS.map(d=>`<label class="oprow"><input type="checkbox" class="opclone" value="${d.id}"><span class="opname">${d.name}</span><span class="rs">cap ${d.cap} \u00b7 ${d.nights.join("/")}</span></label>`).join("")+`</div>`;
+    }
+  }
+  function showWarnings(warnings,label){
+    const ex=$("opBody").querySelector(".opwarnbox");if(ex)ex.remove();
+    const box=document.createElement("div");box.className="opwarnbox";
+    box.innerHTML=`<div class="opwarn-h">\u26A0 Re-verify compatibility</div>`+warnings.map(w=>`<div class="opwarn-i">${w}</div>`).join("");
+    $("opBody").appendChild(box);pendingOp.ack=true;$("opConfirm").textContent=label;
+  }
+  function confirmOp(){
+    const t=pendingOp.type;
+    if(t==="move"||t==="swap"){
+      const sel=opOverlay.querySelector('input[name="opsel"]:checked');if(!sel)return;
+      const r=REGS.find(x=>x.id===pendingOp.regId);
+      let warnings;
+      if(t==="move"){const dest=divById(sel.value);warnings=reval(r,dest);
+        if(stats(dest).ap>=dest.cap&&r.state==="approved")warnings.push(`${dest.name} is at cap — ${r.team} will be waitlisted on arrival.`);
+      }else{const other=REGS.find(x=>x.id===sel.value);warnings=reval(r,divById(other.div)).concat(reval(other,divById(r.div)));}
+      if(warnings.length&&!pendingOp.ack){showWarnings(warnings,t==="move"?"Move anyway":"Swap anyway");return;}
+      if(t==="move"){const dest=divById(sel.value);if(r.state==="approved"&&stats(dest).ap>=dest.cap)r.state="waitlisted";r.div=dest.id;}
+      else{const other=REGS.find(x=>x.id===sel.value);const tmp=r.div;r.div=other.div;other.div=tmp;}
+      closeOp();render();
+    }else if(t==="newseason"){
+      const name=($("opSeasonName").value||"").trim();if(!name)return;
+      const ids=[...opOverlay.querySelectorAll(".opclone:checked")].map(c=>c.value);
+      DIVISIONS=DIVISIONS.filter(d=>ids.includes(d.id)).map(d=>({...d,id:"divn_"+Math.random().toString(36).slice(2,9),nights:d.nights.slice(),starts:Object.fromEntries(Object.entries(d.starts||{}).map(([k,v])=>[k,v.slice()]))}));
+      REGS=[];expanded=new Set();activeFilter="all";
+      const sel=$("season"),o=document.createElement("option");o.textContent=name;sel.appendChild(o);sel.value=name;
+      $("banner").hidden=true;closeOp();render();
+    }
+  }
+  $("newSeasonBtn").onclick=()=>openOp("newseason",null);
+  $("opClose").onclick=closeOp;$("opCancel").onclick=closeOp;$("opConfirm").onclick=confirmOp;
+  opOverlay.addEventListener("click",e=>{if(e.target===opOverlay)closeOp();});
+  opOverlay.addEventListener("change",e=>{if(pendingOp&&e.target.matches('input[name="opsel"]')){pendingOp.ack=false;$("opConfirm").textContent="Confirm";const b=$("opBody").querySelector(".opwarnbox");if(b)b.remove();}});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!opOverlay.hidden)closeOp();});
+
+  // ---- CSV bulk import ----
+  const impOverlay=$("impOverlay");
+  const TEMPLATE=`team_name,captain_name,email,phone,division,state,prior_team,prior_division,requests
+Lightning,Coach Rivera,rivera@example.com,305-555-0101,Adult Coed Soccer A,pending,,,time:7:40-11:25
+Hurricanes,Coach Banner,banner@example.com,,Adult Coed Soccer B,approved,Hurricanes,Old League,day:avoid Wed
+Pumas,Coach Lopez,lopez@example.com,,Youth U12 Volleyball,,,,
+`;
+  const normN=s=>(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  function parseCSV(text){
+    const rows=[];let row=[],field="",q=false;
+    text=(text||"").replace(/\r\n/g,"\n").replace(/\r/g,"\n");
+    for(let i=0;i<text.length;i++){const c=text[i];
+      if(q){ if(c==='"'){ if(text[i+1]==='"'){field+='"';i++;} else q=false; } else field+=c; }
+      else { if(c==='"')q=true; else if(c===','){row.push(field);field="";} else if(c==='\n'){row.push(field);rows.push(row);row=[];field="";} else field+=c; }
+    }
+    if(field.length||row.length){row.push(field);rows.push(row);}
+    return rows.map(r=>r.map(c=>c.trim())).filter(r=>r.some(c=>c!==""));
+  }
+  const COLS=["team_name","captain_name","email","phone","division","state","prior_team","prior_division","requests"];
+  function rowsToObjects(m){
+    if(!m.length)return [];
+    const h0=m[0].map(c=>normN(c).replace(/ /g,"_"));
+    const hasHeader=h0.some(c=>COLS.includes(c));
+    const header=hasHeader?h0:COLS, data=hasHeader?m.slice(1):m;
+    return data.map(cells=>{const o={};header.forEach((k,i)=>o[k]=cells[i]!=null?cells[i]:"");return o;});
+  }
+  function parseReqs(s){
+    if(!s||!s.trim())return [];
+    return s.split(";").map(p=>p.trim()).filter(Boolean).slice(0,3).map(part=>{
+      const ci=part.indexOf(":"),type=(ci<0?part:part.slice(0,ci)).trim().toLowerCase(),val=(ci<0?"":part.slice(ci+1)).trim();
+      if(type==="time"){
+        const mm=val.match(/(\d{1,2}:\d{2}\s*(?:am|pm)?)\s*-\s*(\d{1,2}:\d{2}\s*(?:am|pm)?)/i);
+        if(mm)return {label:`Time ${mm[1]}\u2013${mm[2]}`,flag:"ok",type:"time",lo:mm[1].replace(/\s/g,""),hi:mm[2].replace(/\s/g,"")};
+        let b=val.match(/\b(late|early)\b/i);
+        if(b)return {label:b[1].toLowerCase()==="late"?"Prefer late":"Prefer early",flag:"ok",type:"time",band:b[1].toLowerCase()};
+        let af=val.match(/after\s+(\d{1,2}:\d{2}\s*(?:am|pm)?)/i);
+        if(af)return {label:`No games before ${af[1]}`,flag:"ok",type:"time",lo:af[1].replace(/\s/g,"")};
+        let bf=val.match(/before\s+(\d{1,2}:\d{2}\s*(?:am|pm)?)/i);
+        if(bf)return {label:`No games after ${bf[1]}`,flag:"ok",type:"time",hi:bf[1].replace(/\s/g,"")};
+      }
+      if(type==="day"){const mm=val.match(/(avoid|prefer)\s+(.+)/i);if(mm){const days=mm[2].split(/[|,]/).map(d=>d.trim()).filter(Boolean);return {label:`${mm[1].toLowerCase()} ${days.join("/")}`,flag:"ok",type:"day",mode:mm[1].toLowerCase(),days};}}
+      if(type==="blackout"){
+        const toks=val.split(/[|,]/).map(d=>d.trim()).filter(Boolean);
+        const ranges=toks.map(t=>{const mm=t.match(/(\d{4}-\d{2}-\d{2})\s*(?:\.\.|to)\s*(\d{4}-\d{2}-\d{2})/i);
+          if(mm)return {start:mm[1],end:mm[2]};const one=t.match(/\d{4}-\d{2}-\d{2}/);return one?{start:one[0],end:one[0]}:null;}).filter(Boolean);
+        const nd=ranges.length;
+        return {label:`Blackout \u00b7 ${nd} date${nd!==1?"s":""}`,flag:"hard",type:"blackout",ranges,dates:toks};
+      }
+      if(type==="timeon"){
+        const dm=val.match(/(\d{4}-\d{2}-\d{2})(?:\s*(?:\.\.|to)\s*(\d{4}-\d{2}-\d{2}))?/);
+        const date=dm?dm[1]:null,dateEnd=(dm&&dm[2])?dm[2]:(dm?dm[1]:null);
+        let lo,hi,band;
+        const af=val.match(/after\s+(\d{1,2}:\d{2}\s*(?:am|pm)?)/i);if(af)lo=af[1].replace(/\s/g,"");
+        const bf=val.match(/before\s+(\d{1,2}:\d{2}\s*(?:am|pm)?)/i);if(bf)hi=bf[1].replace(/\s/g,"");
+        const bd=val.match(/\b(late|early)\b/i);if(bd)band=bd[1].toLowerCase();
+        if(date&&(lo||hi||band)){
+          const dl=(new Date(date).toString()!=="Invalid Date")?fmtDate(parseDateLocal(date)):date;
+          const tl=lo?("after "+lo):(hi?("before "+hi):band);
+          return {label:`On ${dl}: ${tl}`,flag:"ok",type:"timeon",date,dateEnd,lo,hi,band};
+        }
+      }
+      if(type==="spacing")return {label:`Spacing \u00b7 ${val}`,flag:"ok",type:"spacing",detail:val};
+      if(type==="sametime"){const team=val.trim();return {label:`Not same time as ${team}`,flag:"hard",type:"sametime",team};}
+      if(type==="relational")return {label:val,flag:"hard",type:"relational",detail:val};
+      return {label:part,flag:"ok"};
+    });
+  }
+  function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=0;j<=n;j++)d[0][j]=j;
+    for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n];}
+  const matchDiv=name=>{const n=normN(name);return DIVISIONS.find(x=>x.id===(name||"").trim()||normN(x.name)===n)||null;};
+  function suggestDiv(name){
+    const n=normN(name);if(!n)return null;
+    const nt=n.split(" ").filter(Boolean);
+    let best=null,bestScore=-1;
+    DIVISIONS.forEach(x=>{
+      const xn=normN(x.name),xt=new Set(xn.split(" "));
+      let inter=0;nt.forEach(t=>{if(xt.has(t))inter++;});
+      const overlap=inter/Math.max(1,nt.length);
+      const sim=1-lev(n,xn)/Math.max(n.length,xn.length);
+      const contains=(xn.includes(n)||n.includes(xn))?0.9:0;
+      const score=Math.max(overlap,sim,contains);
+      if(score>bestScore){bestScore=score;best=x;}
+    });
+    return bestScore>=0.5?best.name:null;
+  }
+  function validateRows(objs){
+    const out=[],seen={},addApproved={};
+    objs.forEach((data,idx)=>{
+      const notes=[];let status="ok";
+      const team=(data.team_name||"").trim(),cap=(data.captain_name||"").trim(),email=(data.email||"").trim();
+      if(!team){notes.push("missing team_name");status="skip";}
+      if(!cap){notes.push("missing captain_name");status="skip";}
+      if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){notes.push("invalid email");status="skip";}
+      const div=matchDiv(data.division||"");
+      if(!div){const sug=suggestDiv(data.division||"");notes.push(`division \u201c${(data.division||"").trim()||"(blank)"}\u201d not found${sug?` \u2014 did you mean \u201c${sug}\u201d?`:""}`);status="skip";}
+      let state=((data.state||"").trim().toLowerCase())||"pending";
+      if(!["pending","approved","waitlisted"].includes(state)){notes.push(`unknown state \u201c${state}\u201d \u2192 pending`);state="pending";if(status==="ok")status="warn";}
+      if(div){
+        const key=normN(team)+"|"+div.id;
+        if(REGS.some(r=>r.div===div.id&&!r.archived&&normN(r.team)===normN(team))){notes.push("already registered in this division");status="skip";}
+        else if(seen[key]){notes.push("duplicate row in file");status="skip";}
+        seen[key]=true;
+      }
+      if(div&&status!=="skip"&&state==="approved"){
+        const cur=count(div.id,"approved")+(addApproved[div.id]||0);
+        if(cur>=div.cap){state="waitlisted";notes.push(`${div.name} at cap \u2192 waitlisted`);if(status==="ok")status="warn";}
+        else addApproved[div.id]=(addApproved[div.id]||0)+1;
+      }
+      let reqs=[];
+      if(status!=="skip"){reqs=parseReqs(data.requests);
+        const raw=(data.requests||"").split(";").map(s=>s.trim()).filter(Boolean);
+        if(raw.length>3){notes.push("more than 3 requests \u2014 extras dropped");if(status==="ok")status="warn";}}
+      out.push({idx:idx+1,team,cap,email,phone:(data.phone||"").trim(),div,state,reqs,
+        prior_team:(data.prior_team||"").trim(),prior_division:(data.prior_division||"").trim(),status,notes});
+    });
+    return out;
+  }
+  let impVal=[];
+  function renderPreview(val){
+    const ok=val.filter(r=>r.status==="ok").length,warn=val.filter(r=>r.status==="warn").length,skip=val.filter(r=>r.status==="skip").length,imp=ok+warn;
+    let html=`<div class="imp-summary"><span class="imp-pill ok">${ok} ready</span><span class="imp-pill warn">${warn} with notes</span><span class="imp-pill skip">${skip} skipped</span></div>`;
+    html+=`<div class="imp-table">`+val.map(r=>{
+      const ic=r.status==="ok"?"\u2713":r.status==="warn"?"!":"\u2717";
+      const sub=r.div?`${r.div.name}${r.status!=="skip"?" \u00b7 "+r.state:""}`:"";
+      return `<div class="imp-row ${r.status}"><span class="imp-ic">${ic}</span><div class="imp-main"><b>${r.team||"\u2014"}</b> <span class="imp-sub">${sub}</span>${r.notes.length?`<div class="imp-notes">row ${r.idx}: ${r.notes.join(" \u00b7 ")}</div>`:""}</div></div>`;
+    }).join("")+`</div>`;
+    $("impPreview").innerHTML=html;
+    $("impCommit").disabled=imp===0;$("impCommit").textContent=imp?`Import ${imp} team${imp>1?"s":""}`:"Import";
+    impVal=val;
+  }
+  function previewImport(){const rows=parseCSV($("impPaste").value);if(!rows.length){$("impPreview").innerHTML='<p class="opwarn">No rows found. Paste CSV or choose a file.</p>';$("impCommit").disabled=true;return;}renderPreview(validateRows(rowsToObjects(rows)));}
+  function commitImport(){
+    const add=impVal.filter(r=>r.status!=="skip");if(!add.length)return;let wl=0;
+    add.forEach(r=>{REGS.push({id:"reg_"+(++regSeq).toString().padStart(4,"0"),team:r.team,captain:r.cap,email:r.email,phone:r.phone,
+      div:r.div.id,state:r.state,fixtures:0,reqs:r.reqs,archived:false,priorTeam:r.prior_team||null,priorDivision:r.prior_division||null});
+      if(r.state==="waitlisted")wl++;});
+    closeImp();render();
+    const b=$("banner");b.innerHTML=`<span>\u2713 Imported <b>${add.length}</b> team${add.length>1?"s":""}${wl?` (${wl} waitlisted at cap)`:""}.</span><button class="bx" id="bCloseImp" type="button">\u00d7</button>`;b.hidden=false;
+    $("bCloseImp").onclick=()=>b.hidden=true;window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function openImp(){$("impPaste").value="";$("impPreview").innerHTML="";$("impCommit").disabled=true;$("impCommit").textContent="Import";impVal=[];impOverlay.hidden=false;}
+  function closeImp(){impOverlay.hidden=true;}
+  $("importBtn").onclick=openImp;
+  $("impClose").onclick=closeImp;$("impCancel").onclick=closeImp;
+  $("impFileBtn").onclick=()=>$("impFile").click();
+  $("impFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$("impPaste").value=rd.result;previewImport();};rd.readAsText(f);};
+  $("impParse").onclick=previewImport;
+  $("impCommit").onclick=commitImport;
+  $("impTemplate").onclick=()=>{const blob=new Blob([TEMPLATE],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="team-import-template.csv";a.click();};
+  impOverlay.addEventListener("click",e=>{if(e.target===impOverlay)closeImp();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!impOverlay.hidden)closeImp();});
+
+  // ---- create / edit / remove divisions ----
+  const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  const divOverlay=$("divOverlay");
+  let editingDivId=null, dfStartsState={}, dfForbidden=[];
+  const selectedNights=()=>[...$("dfDays").querySelectorAll('[aria-pressed="true"]')].map(b=>b.dataset.day).sort((a,b)=>DAYS.indexOf(a)-DAYS.indexOf(b));
+  function renderStartsPreview(){
+    const nights=selectedNights(),len=Math.max(1,+$("dfSlotLen").value||55);
+    if(!nights.length){$("dfStartsPreview").innerHTML='<div class="hint">Pick one or more nights above to see their derived start times.</div>';return;}
+    $("dfStartsPreview").innerHTML=nights.map(n=>{
+      const fn=facNight(n);
+      if(!fn)return `<div class="snight"><span class="snlabel">${n}</span><span class="snwarn">not a facility operating night</span></div>`;
+      const times=genStarts(fn.first,fn.last,len);
+      return `<div class="snight"><span class="snlabel">${n}</span><span class="snwin">${fn.first}\u2013${fn.last}</span><span class="sntimes"><b>${times.length}</b> slots \u00b7 ${times.join(", ")}</span></div>`;
+    }).join("");
+  }
+  function uniqueDivName(base){let n=base,i=2;while(DIVISIONS.some(d=>normN(d.name)===normN(n)))n=base+" "+(i++);return n;}
+  function applyDivPreset(src){
+    // fill setup fields (not name, not forbidden) from a source division
+    if(!src)return;
+    $("dfCap").value=src.cap;$("dfGames").value=src.games;$("dfMaxMeet").value=src.maxMeet;
+    $("dfSlotLen").value=src.slotLen||55;$("dfMinGap").value=src.minGap||0;
+    const types=surfaceTypes();
+    if(src.surfaceType&&types.includes(src.surfaceType))$("dfSurfaceType").value=src.surfaceType;
+    const sel=new Set(src.nights||[]);
+    $("dfDays").querySelectorAll(".daybtn").forEach(b=>b.setAttribute("aria-pressed",sel.has(b.dataset.day)));
+    renderStartsPreview();
+  }
+  function renderCopyFrom(isEdit){
+    const row=$("dfCopyRow"),selEl=$("dfCopyFrom");if(!row||!selEl)return;
+    const others=DIVISIONS.filter(d=>d.id!==editingDivId);
+    if(isEdit||!others.length){row.hidden=true;return;}
+    row.hidden=false;
+    selEl.innerHTML='<option value="">Start blank</option>'+others.map(d=>`<option value="${d.id}">${d.name}</option>`).join("");
+    selEl.value="";
+  }
+  function openDivForm(id, presetId){
+    editingDivId=id||null;
+    const d=id?divById(id):null;
+    const preset=(!id&&presetId)?divById(presetId):null;
+    const src=d||preset;
+    $("divTitle").textContent=d?"Edit division":(preset?"New division \u2014 from "+preset.name:"New division");
+    $("dfName").value=d?d.name:(preset?uniqueDivName(preset.name+" (copy)"):"");
+    $("dfCap").value=src?src.cap:8;$("dfGames").value=src?src.games:8;$("dfMaxMeet").value=src?src.maxMeet:2;
+    $("dfSlotLen").value=src?(src.slotLen||55):55;
+    $("dfMinGap").value=src?(src.minGap||0):0;
+    const types=surfaceTypes();
+    $("dfSurfaceType").innerHTML=types.map(ty=>`<option value="${ty}">${ty}</option>`).join("");
+    $("dfSurfaceType").value=(src&&src.surfaceType&&types.includes(src.surfaceType))?src.surfaceType:types[0];
+    const sel=new Set(src?src.nights:[]);
+    const fdays=facDays();
+    $("dfDays").innerHTML=fdays.length?fdays.map(day=>`<button type="button" class="daybtn" data-day="${day}" aria-pressed="${sel.has(day)}">${day}</button>`).join(""):'<span class="hint">No operating nights yet \u2014 add them in the Facility step.</span>';
+    renderStartsPreview();
+    dfForbidden=d?(d.forbidden||[]).map(p=>p.slice()):[];   // forbidden pairs are team-specific; never copied to a new division
+    renderForbid();
+    renderCopyFrom(!!d);
+    $("dfErr").hidden=true;$("dfErr").innerHTML="";$("dfRemove").hidden=!d;
+    divOverlay.hidden=false;
+  }
+  function divTeams(){return REGS.filter(r=>r.div===editingDivId&&!r.archived);}
+  function renderForbid(){
+    const teams=divTeams();
+    const opts='<option value="">\u2014 select team \u2014</option>'+teams.map(r=>`<option value="${r.id}">${r.team.replace(/</g,"&lt;")}</option>`).join("");
+    $("dfForbidA").innerHTML=opts;$("dfForbidB").innerHTML=opts;
+    const few=teams.length<2;
+    $("dfForbidAdd").disabled=few;
+    const nameOf=id=>{const r=REGS.find(x=>x.id===id);return r?r.team:id;};
+    const list=$("dfForbidList");
+    if(!editingDivId){list.innerHTML='<div class="hint">Save the division and add teams first \u2014 then set pairs that must never meet.</div>';return;}
+    if(few){list.innerHTML='<div class="hint">Add at least two teams to this division to set never-meet pairs.</div>';return;}
+    list.innerHTML=dfForbidden.length?dfForbidden.map((p,i)=>
+      `<div class="forbid-pair"><span>${nameOf(p[0]).replace(/</g,"&lt;")} <span class="vs">v</span> ${nameOf(p[1]).replace(/</g,"&lt;")}</span><button class="x-pair" data-fi="${i}" type="button" aria-label="Remove pair">\u00d7</button></div>`
+    ).join(""):'<div class="hint">No never-meet pairs.</div>';
+  }
+  function closeDivForm(){divOverlay.hidden=true;editingDivId=null;}
+  function collectDiv(){
+    const nights=selectedNights(),len=Math.max(5,+$("dfSlotLen").value||55),starts={};
+    nights.forEach(n=>{const fn=facNight(n);if(fn)starts[n]=genStarts(fn.first,fn.last,len);});
+    return {name:$("dfName").value.trim(),nights,starts,slotLen:len,surfaceType:$("dfSurfaceType").value,forbidden:dfForbidden.map(p=>p.slice()),
+      minGap:Math.max(0,Math.min(6,+$("dfMinGap").value||0)),
+      cap:Math.max(1,+$("dfCap").value||0),games:Math.max(1,+$("dfGames").value||0),maxMeet:Math.max(1,+$("dfMaxMeet").value||0)};
+  }
+  function validateDiv(v){
+    const e=[];
+    if(!v.name)e.push("Name is required.");
+    if(!v.nights.length)e.push("Pick at least one night.");
+    else{
+      const empty=v.nights.filter(n=>!(v.starts[n]&&v.starts[n].length));
+      if(empty.length)e.push("No start times derive for: "+empty.join(", ")+". Check the facility window for those nights.");
+    }
+    if(v.name&&DIVISIONS.some(d=>d.id!==editingDivId&&normN(d.name)===normN(v.name)))e.push("A division with that name already exists.");
+    return e;
+  }
+  function saveDiv(){
+    const v=collectDiv(),errs=validateDiv(v);
+    if(errs.length){$("dfErr").innerHTML=errs.join("<br>");$("dfErr").hidden=false;return;}
+    if(editingDivId)Object.assign(divById(editingDivId),v);
+    else DIVISIONS.push({id:"divn_"+Math.random().toString(36).slice(2,9),...v});
+    closeDivForm();render();
+  }
+  function removeDiv(){
+    if(!editingDivId)return;
+    const active=REGS.filter(r=>r.div===editingDivId&&!r.archived);
+    if(active.length){$("dfErr").innerHTML=`Can\u2019t remove \u2014 ${active.length} active team${active.length>1?"s":""} still in this division. Archive or move them first.`;$("dfErr").hidden=false;return;}
+    // archived registrations can't outlive their division, so clear them out along with it
+    REGS=REGS.filter(r=>r.div!==editingDivId);
+    DIVISIONS=DIVISIONS.filter(d=>d.id!==editingDivId);
+    closeDivForm();render();
+  }
+  $("newDivBtn").onclick=()=>openDivForm(null);
+  // ---- test batch generator ----
+  function genDayChips(hostId,sel){const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+    $(hostId).innerHTML=days.map(d=>`<button type="button" class="daybtn" data-gday="${d}" aria-pressed="${sel.includes(d)}">${d}</button>`).join("");}
+  function openGen(){
+    $("gSeasonStart").value=FACILITY.seasonStart||"2027-01-05";
+    $("gSeasonEnd").value=FACILITY.seasonEnd||"2027-03-15";
+    genDayChips("gYouthDays",["Sat","Sun"]);genDayChips("gAdultDays",["Mon","Tue","Wed","Thu"]);
+    $("genErr").hidden=true;$("genOverlay").hidden=false;
+  }
+  function genSelDays(hostId){return [...$(hostId).querySelectorAll('.daybtn[aria-pressed="true"]')].map(b=>b.dataset.gday);}
+  $("genOverlay").addEventListener("click",e=>{const b=e.target.closest("[data-gday]");if(b){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");}});
+  $("genBatchBtn").onclick=openGen;
+  $("genClose").onclick=$("genCancel").onclick=()=>{$("genOverlay").hidden=true;};
+  $("genRun").onclick=()=>{
+    const err=m=>{$("genErr").textContent=m;$("genErr").hidden=false;};
+    const yD=genSelDays("gYouthDays"),aD=genSelDays("gAdultDays");
+    const tag=$("gTagMode").value;
+    if(tag!=="adult"&&!yD.length)return err("Pick at least one youth day (or set age mix to adult only).");
+    if(tag!=="youth"&&!aD.length)return err("Pick at least one adult day (or set age mix to youth only).");
+    const s=$("gSeasonStart").value,en=$("gSeasonEnd").value;
+    if(!s||!en||en<=s)return err("Set a valid season start and end.");
+    const sports=$("gSports").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+    if(!sports.length)return err("List at least one sport.");
+    const cfg={seed:Date.now(),facilityName:"Test Facility",seasonStart:s,seasonEnd:en,
+      youthWindow:{days:yD,early:$("gYouthEarly").value||"8:00am",late:$("gYouthLate").value||"2:00pm"},
+      adultWindow:{days:aD,early:$("gAdultEarly").value||"6:00pm",late:$("gAdultLate").value||"11:00pm"},
+      sports,numDivisions:Math.max(1,+$("gNumDiv").value||10),tagMode:tag,
+      gamesRange:[Math.max(1,+$("gGamesMin").value||6),Math.max(1,+$("gGamesMax").value||10)],
+      teamRange:[Math.max(2,+$("gTeamsMin").value||6),Math.max(2,+$("gTeamsMax").value||12)],
+      requestCap:Math.max(0,+$("gReqCap").value||3),tightness:$("gTightness").value};
+    if(cfg.gamesRange[1]<cfg.gamesRange[0])cfg.gamesRange[1]=cfg.gamesRange[0];
+    if(cfg.teamRange[1]<cfg.teamRange[0])cfg.teamRange[1]=cfg.teamRange[0];
+    if(!confirm("Generate a test batch? This replaces your current facility, divisions, and teams. Save first if you want to keep them."))return;
+    let batch;try{batch=genBatch(cfg);}catch(ex){return err("Generation failed: "+ex.message);}
+    FACILITY=batch.facility;DIVISIONS=batch.divisions;REGS=batch.regs;
+    regSeq=REGS.reduce((m,r)=>{const n=parseInt(String(r.id||"").replace(/\D/g,""),10);return Math.max(m,isNaN(n)?0:n);},0);
+    $("genOverlay").hidden=true;
+    persistFacility();render();showStep("facility");
+    const nReq=REGS.reduce((n,r)=>n+(r.reqs?r.reqs.length:0),0);
+    setTimeout(()=>alert(`Generated: ${DIVISIONS.length} divisions, ${REGS.length} teams, ${nReq} requests, ${FACILITY.surfaces.length} surfaces.\nGo to Schedule to run it.`),50);
+  };
+  $("dfDays").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;
+    b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");renderStartsPreview();});
+  $("dfSlotLen").addEventListener("input",renderStartsPreview);
+  $("dfForbidAdd").onclick=()=>{
+    const a=$("dfForbidA").value,b=$("dfForbidB").value;
+    if(!a||!b||a===b)return;
+    if(dfForbidden.some(p=>(p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a)))return;
+    dfForbidden.push([a,b]);$("dfForbidA").value="";$("dfForbidB").value="";renderForbid();
+  };
+  $("dfForbidList").addEventListener("click",e=>{const x=e.target.closest("[data-fi]");if(!x)return;dfForbidden.splice(+x.dataset.fi,1);renderForbid();});
+  $("dfSave").onclick=saveDiv;$("dfRemove").onclick=removeDiv;
+  $("dfCopyFrom").onchange=e=>{const src=e.target.value?divById(e.target.value):null;if(!src)return;
+    applyDivPreset(src);
+    const nm=$("dfName").value.trim();if(!nm)$("dfName").value=uniqueDivName(src.name+" (copy)");};
+  $("dfClose").onclick=closeDivForm;$("dfCancel").onclick=closeDivForm;
+  divOverlay.addEventListener("click",e=>{if(e.target===divOverlay)closeDivForm();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!divOverlay.hidden)closeDivForm();});
+
+  // ---- workspace save / load: the full editable state, so a season reopens exactly as left ----
+  function workspaceData(){
+    return {schemaVersion:3,savedAt:new Date().toISOString(),season:$("season").value,
+      facility:FACILITY,divisions:DIVISIONS,regs:REGS};
+  }
+  function saveWorkspace(){
+    const slug=((FACILITY.name||$("season").value||"season")+"").trim().replace(/[^\w-]+/g,"_").toLowerCase()||"season";
+    dl(slug+".json",JSON.stringify(workspaceData(),null,2),"application/json");
+  }
+  function openWorkspace(file){
+    const r=new FileReader();
+    r.onload=()=>{
+      let d;try{d=JSON.parse(r.result);}catch(_){alert("Couldn\u2019t read that file \u2014 it isn\u2019t valid JSON.");return;}
+      if(!d||typeof d!=="object"||!d.facility||!Array.isArray(d.divisions)||!Array.isArray(d.regs)){
+        alert("That doesn\u2019t look like a saved workspace.\n\nUse a file produced by Save \u2014 it carries the facility, divisions, and all registrations. The scheduling-package export is a different, derived file and can\u2019t be reopened.");return;}
+      FACILITY=Object.assign({name:"",seasonStart:"",seasonEnd:"",nights:[],surfaces:[]},d.facility);
+      persistFacility();   // a loaded season's facility becomes the remembered one
+      DIVISIONS=d.divisions.map(x=>Object.assign({forbidden:[],nights:[],starts:{}},x));
+      REGS=d.regs;
+      regSeq=REGS.reduce((m,r2)=>{const n=parseInt(String(r2.id||"").replace(/\D/g,""),10);return Math.max(m,isNaN(n)?0:n);},0);
+      if(d.season){const sel=$("season");if(![...sel.options].some(o=>o.value===d.season)){const o=document.createElement("option");o.textContent=d.season;sel.appendChild(o);}sel.value=d.season;}
+      lastResult=null;lastPkg=null;
+      recomputeStarts();render();
+      const cur=document.querySelector('#stepper button[aria-current="step"]');
+      showStep(cur?cur.dataset.step:"teams");
+    };
+    r.readAsText(file);
+  }
+  $("saveBtn").onclick=saveWorkspace;
+  $("openBtn").onclick=()=>$("openFile").click();
+  $("regLinkBtn").onclick=()=>{
+    const raw=(FACILITY.registrationUrl||"registration.html").trim();
+    let u=raw;if(!/^https?:\/\//i.test(u)&&!/^[.\/]/.test(u))u="https://"+u;
+    window.open(u,"_blank","noopener");
+  };
+  $("openFile").addEventListener("change",e=>{const f=e.target.files[0];if(f)openWorkspace(f);e.target.value="";});
+
+  loadFacility();          // global facility default for this browser
+  loadWorkspace();         // restore the in-progress season (facility + divisions + teams) if saved
+  recomputeStarts();
+  render();
+  showStep("facility");    // first-run landing is the Facility setup
+})();
+</script>
+</body>
+</html>
